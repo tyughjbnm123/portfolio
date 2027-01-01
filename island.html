@@ -2702,6 +2702,11 @@ const extrasReady=(()=>{ let on=false, q=null;
     .then(m=>{ extras=m.init({THREE,D,islands,C3,state,zoneState,scene,hub,mobile,reduced,focus,unfocus,focusComp,openItem,closeReader,pulsePin,stopDrive,isReading:()=>!reader.hidden,isDriving:()=>drive.on}); })
     .catch(e=>console.warn('Island extras unavailable',e));
 })();
+// The café on the lab island is being built layer by layer (assets/island-city/cafe/). island.html?cafe=N shows it
+// as it stood after layer N; without the parameter nothing of it is loaded.
+let CAFE=null;
+{ let k=0; try{ k=+new URLSearchParams(location.search).get('cafe')||0; }catch{}
+  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-1').then(m=>{ CAFE=m.createCafe({parent:islands.lab.g,state:k}); if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
