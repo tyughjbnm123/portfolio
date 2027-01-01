@@ -551,7 +551,7 @@ const BASE = /github\.io$|^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? 
 const url = p => /^https?:/.test(p) ? p : BASE + p;
 const D = [
   {key:'about', no:'01', en:'ABOUT', name:'我是誰', sub:'專案管理 × MarTech × AI 實作', page:'index.html#about',
-   lede:'淡江資管畢業，負責網站、電商、CRM 與流程自動化專案，把商業需求轉成能用的系統與服務。',
+   lede:'淡江資管畢業，目前負責企業客服知識庫與 AI 應用導入專案，先前主導網站、電商、CRM 與流程自動化專案。',
    say:'這裡是我的小屋，先認識我吧！',
    items:[
     {g:'認識我', t:'關於我', s:'自我介紹與工作方式', id:'about-me'},
@@ -559,13 +559,15 @@ const D = [
     {g:'經歷', t:'代表專案', s:'負責範圍與實際交付', id:'about-projects'},
     {g:'能力', t:'專業能力與證照', s:'能力、學歷、證照與培訓', id:'about-skills'}]},
   {key:'work', no:'02', en:'WORK', name:'我做過什麼', sub:'品牌網站、會員經營與流程自動化', page:'projects.html',
-   lede:'從需求定義、系統規劃到落地執行的代表專案，涵蓋流程自動化、CRM、網站系統與 0→1 商業專案。',
+   lede:'從需求定義、系統規劃到落地執行的代表專案，涵蓋流程自動化、CRM、知識庫導入、網站系統與 0→1 商業專案。',
    say:'這座島放著我做過的專案。',
    items:[
     {g:'流程自動化', t:'n8n 內部打卡系統', s:'n8n・流程設計', id:'n8n-attendance'},
     {g:'流程自動化', t:'鏡好買 電商 Workflow', s:'n8n × Cyberbiz × Google Sheets', id:'mirror-shop-automation'},
+    {g:'MarTech 與 CRM', t:'航空業客服知識庫導入', s:'知識移轉・AI Copilot', id:'kb-copilot', fit:1},
     {g:'MarTech 與 CRM', t:'ALAIN DUCASSE LINE CRM', s:'來源追蹤・標籤規則', id:'alain-crm'},
     {g:'MarTech 與 CRM', t:'HOSSET 虎勢 Omnichat CRM', s:'購物車再行銷', id:'hosset-crm'},
+    {g:'網站建置', t:'B2B 軟體官網改版', s:'盤點・原型・維護手冊', id:'b2b-site-revamp', fit:1},
     {g:'網站建置', t:'中化健康 360 官網移轉', s:'資訊架構・SEO・301', id:'chc-health360-web'},
     {g:'網站建置', t:'ALAIN DUCASSE 台灣官網', s:'官網建置與自動化', id:'alain-ducasse'},
     {g:'品牌與活動', t:'Panasonic 輿情觀察', s:'競品提案', id:'panasonic-social-listening'},
@@ -586,17 +588,21 @@ const D = [
     {g:'行銷與活動', t:'抽獎機', s:'名單匯入、動畫揭曉', id:'tool-raffle'},
     {g:'工作與簡報', t:'AI 指令庫', s:'指令與圖片效果收藏', id:'tool-prompt'},
     {g:'工作與簡報', t:'簡報圖解助手', s:'把想說的變成圖', id:'tool-slides'},
-    {g:'工作與簡報', t:'PRD 產生器', s:'需求寫清楚，自動排成 PRD', id:'tool-prd'}]},
+    {g:'工作與簡報', t:'PRD 產生器', s:'需求寫清楚，自動排成 PRD', id:'tool-prd'},
+    {g:'工作與簡報', t:'Markdown 格式清理', s:'清掉編輯器留下的多餘格式', id:'tool-mdclean', fit:1},
+    {g:'工作與簡報', t:'Word 貼上轉 Markdown', s:'保留清單、連結與表格', id:'tool-word2md', fit:1}]},
   {key:'lab', no:'04', en:'LAB', name:'我正在探索', sub:'AI 視覺、影音與創意實驗', page:'index.html#lab',
-   lede:'還在實驗中的方向：AI 影像、AR 濾鏡、遊戲模組、自動化腳本與攝影。',
+   lede:'還在實驗中的方向：AI 影像、AR 濾鏡、遊戲模組與原型、自動化腳本、AI 協作與攝影。',
    say:'最近在實驗 AI 影像和 AR。',
    items:[
     {g:'AI 影像', t:'AI 商業與社群視覺', s:'商品、季節與議題視覺', id:'ai-visual'},
     {g:'AI 影像', t:'ComfyUI 影像工作流', s:'持續推進中', id:'comfyui'},
     {g:'互動體驗', t:'Spark AR 濾鏡', s:'表情 × 動畫 × 音效', id:'spark-ar'},
     {g:'互動體驗', t:'KKS 互動與場景擴充', s:'Game Mod', id:'kks-interaction'},
+    {g:'互動體驗', t:'咖啡廳經營模擬原型', s:'Unity・機制分析與模擬健檢', id:'cafe-sim', fit:1},
     {g:'自動化腳本', t:'BlueStacks 腳本', s:'可重播的操作流程', id:'bluestacks-automation'},
     {g:'自動化腳本', t:'SlimBot 社群任務自動化', s:'內容、素材與任務狀態', id:'slimbot'},
+    {g:'自動化腳本', t:'AI 協作與個人工具', s:'我定需求與驗收，AI 寫程式', id:'ai-collab', fit:1},
     {g:'影音與攝影', t:'剪輯與 YouTube', s:'剪輯、特效與節奏', id:'youtube'},
     {g:'影音與攝影', t:'攝影作品', s:'光線、構圖與取景', id:'photography'}]},
   {key:'games', no:'05', en:'GAMES', name:'我的遊戲室', sub:'玩一局，讓想法變成遊戲', page:'games.html',
@@ -1390,7 +1396,9 @@ D.forEach((d,i)=>{
   const lo=new CSS2DObject(el); lo.position.set(0,d.key==='games'?30:20,0); g.add(lo); g.userData.pill={o:lo,y:lo.position.y};
   // item pins
   const pins=new THREE.Group(); g.add(pins); const pinLabels=[], pinLocal=[], groupLabels=[], landmarks=[], zones=[], zoneOf=[];
-  const n=d.items.length;
+  // Items marked fit:1 were added after the island was laid out. They share their zone's arc instead of widening it,
+  // so every zone, hall, night annex (ANNEX_LAYOUT) and tower keeps its place; only the pins inside that zone move closer.
+  const n=d.items.filter(it=>!it.fit).length;
   // group items into zones around the island: each category gets an arc proportional to its size
   const groups=[...new Set(d.items.map(i=>i.g))], GAP=groups.length>1?.42:0;
   const span=Math.PI*2-GAP*groups.length, per=span/n;
@@ -1398,8 +1406,10 @@ D.forEach((d,i)=>{
   const pinAng=[]; let cursor=.35;
   groups.forEach((gname,zi)=>{
     const idx=d.items.map((it,j)=>it.g===gname?j:-1).filter(j=>j>=0);
-    const start=cursor; idx.forEach((j,k)=>{ pinAng[j]=start+(k+.5)*per; zoneOf[j]=zi; });
-    cursor+=idx.length*per;
+    // a zone that took extra items lets its pins lean a little into the gaps beside it (pad), so their labels keep some room
+    const extra=idx.filter(j=>d.items[j].fit).length, pad=extra?.15:0, arc=(idx.length-extra)*per, step=(arc+pad*2)/idx.length;
+    const start=cursor; idx.forEach((j,k)=>{ pinAng[j]=start-pad+(k+.5)*step; zoneOf[j]=zi; });
+    cursor+=arc;
     const zg=new THREE.Group(); zg.visible=false; zg.position.y=-5; pins.add(zg);
     const zone={name:gname,start:start-GAP/2,end:cursor+GAP/2,group:zg,labels:[],t:0};
     const mid=(start+cursor)/2, lr=LM_R, gx=Math.cos(mid)*lr, gz=Math.sin(mid)*lr;
