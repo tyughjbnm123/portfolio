@@ -1,0 +1,131 @@
+/* Island extras: 快速認識我 and 島民護照. Loaded by island-extras.js, so only while the switch is on.
+   It uses the island's own tokens (--surface, --ink, --line, --accent, --c-<island> …) and so follows day and night. */
+
+/* ---------- passport button ---------- */
+.pp-chip{position:absolute;top:calc(16px + env(safe-area-inset-top,0px));left:calc(50% + var(--pp-tb,170px));z-index:5;display:flex;align-items:center;gap:10px;min-height:60px;padding:8px 16px 8px 12px;font:inherit;color:var(--ink);text-align:left;cursor:pointer;white-space:nowrap}
+.pp-chip:hover{background:var(--soft)}
+.pp-mark{display:grid;place-items:center;flex:none;width:30px;height:30px;border:1px solid var(--accent);border-radius:9px;color:var(--accent)}
+.pp-mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pp-chip b{display:block;font-size:12px;letter-spacing:.08em}
+.pp-chip small{display:block;margin-top:3px;font:600 11px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.pp-chip.bump .pp-mark{animation:pp-bump .6s ease}
+@keyframes pp-bump{30%{transform:scale(1.25) rotate(-8deg);background:var(--accent);color:var(--surface)}100%{transform:none}}
+body.driving .pp-chip,body.reading .pp-chip,body.touring .pp-chip{display:none}
+/* between phone and wide desktop there is no room beside the toolbar: the button goes under it */
+@media (min-width:761px) and (max-width:1100px){
+  .pp-chip{top:calc(84px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);min-height:44px;padding:6px 14px 6px 8px}
+  .pp-chip>span:last-child{display:flex;align-items:baseline;gap:8px}.pp-chip small{margin:0}
+}
+/* phone: to the right of the 環島線 panel */
+@media (max-width:760px){
+  .pp-chip{top:auto;left:218px;bottom:calc(88px + env(safe-area-inset-bottom,0px));min-height:56px;padding:8px 12px 8px 10px;gap:8px}
+  body:has(.detail:not([hidden])) .pp-chip{display:none}
+}
+@media (max-width:359px){.pp-mark{display:none}.pp-chip{padding-left:12px}}
+
+/* ---------- passport panel ---------- */
+.pp-wrap{position:absolute;inset:0;z-index:12}
+.pp-wrap[hidden]{display:none}
+.pp-panel:focus{outline:none}
+.pp-panel{position:absolute;top:calc(88px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 32px));max-height:calc(100% - 112px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden;border-top:4px solid var(--accent);animation:pp-in .25s ease}
+@keyframes pp-in{from{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.pp-head{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:16px 60px 12px 20px;border-bottom:1px solid var(--line)}
+.pp-head h2{margin:2px 0 0;font-size:22px;letter-spacing:-.01em}
+.pp-n{font:600 20px var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pp-n small{margin-left:6px;font:400 11px var(--font);color:var(--muted)}
+.pp-head .close{width:44px;height:44px;top:10px;right:8px;cursor:pointer}
+.pp-body{overflow:auto;overscroll-behavior:contain;padding:10px 12px 14px;display:grid;gap:12px}
+.pp-rows{display:grid}
+.pp-row{display:grid;grid-template-columns:124px 1fr auto;gap:10px;align-items:center;min-height:44px;padding:6px 8px;border:0;border-radius:12px;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.pp-row:hover{background:var(--soft)}
+.pp-nm{font-size:14px;font-weight:600;white-space:nowrap}
+.pp-nm i{display:inline-block;width:26px;font:italic 600 13px var(--mono);color:var(--c)}
+.pp-stamps{display:flex;flex-wrap:wrap;gap:4px}
+.pp-stamps i{width:12px;height:12px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.pp-stamps i.on{background:var(--c);border-color:var(--c)}
+.pp-ct{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.pp-exp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;padding:12px 8px 0;border-top:1px solid var(--line)}
+.pp-exp h3{margin:6px 0 0;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.pp-badges{display:flex;flex-wrap:wrap;gap:6px}
+.pp-badges span{padding:5px 10px;border:1px dashed var(--line);border-radius:999px;font-size:12px;color:var(--muted)}
+.pp-badges span.on{border-style:solid;border-color:var(--accent);background:var(--soft);color:var(--ink)}
+.pp-badges span.on::before{content:'✓ ';color:var(--accent);font-weight:700}
+.pp-how{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--muted)}
+.pp-next{margin:0;padding:10px 12px;border-radius:12px;background:var(--soft);font-size:13px;line-height:1.6}
+.pp-next b{display:block;font:600 11px var(--mono);letter-spacing:.1em;color:var(--accent)}
+.pp-cert{padding:14px;border:1.5px solid var(--accent);border-radius:14px;text-align:center;background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.pp-cert b{display:block;margin-top:2px;font-size:22px;letter-spacing:.12em}
+.pp-cert p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+.pp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.pp-foot button{min-height:44px;padding:0 14px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer}
+#pp-tour{border:1px solid var(--line);background:var(--surface);color:var(--ink);font-weight:600}
+#pp-tour:hover{background:var(--soft)}
+.pp-reset{display:flex;gap:2px}
+.pp-reset button{border:0;background:none;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:760px){
+  .pp-wrap{background:var(--scrim)}
+  .pp-panel{top:auto;left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:80%;transform:none;animation-name:pp-up}
+  @keyframes pp-up{from{opacity:0;transform:translateY(24px)}}
+  .pp-head{padding:14px 56px 10px 16px}
+  .pp-row{grid-template-columns:108px 1fr auto;gap:8px}
+  .pp-stamps{gap:3px}.pp-stamps i{width:10px;height:10px}
+  .pp-exp{grid-template-columns:1fr}.pp-exp h3{margin:0}
+  .pp-foot{padding-bottom:10px}
+}
+
+/* ---------- a stamp just earned ---------- */
+.pp-toast{position:absolute;left:12px;right:12px;width:fit-content;margin:0 auto;top:calc(142px + env(safe-area-inset-top,0px));transform:translateY(-10px);z-index:11;display:flex;align-items:center;gap:10px;padding:8px 18px 8px 8px;border:1px solid var(--line);border-radius:999px;background:var(--surface);box-shadow:var(--shadow);font-size:14px;line-height:1.35;opacity:0;pointer-events:none;transition:opacity .3s ease,transform .3s ease}
+.pp-toast.on{opacity:1;transform:none}
+.pp-toast i{flex:none;display:grid;place-items:center;min-width:32px;height:32px;padding:0 6px;box-sizing:border-box;border:1.5px solid var(--c);border-radius:999px;background:color-mix(in srgb,var(--c) 16%,var(--surface));font:italic 700 12px var(--mono);color:var(--ink)}
+.pp-toast b{white-space:nowrap}
+.pp-toast span{font:12px var(--mono);color:var(--muted);white-space:nowrap}
+@media (max-width:760px){.pp-toast{top:calc(76px + env(safe-area-inset-top,0px));font-size:13px;gap:8px}}
+
+/* ---------- ticks on what has been visited ---------- */
+#d-items .item.pp-seen>i{font-size:0}
+#d-items .item.pp-seen>i::before{content:'✓';font-size:14px;font-weight:700;color:var(--c)}
+#index-list [data-open].pp-seen>span:last-child{font-size:0}
+#index-list [data-open].pp-seen>span:last-child::before{content:'✓';font-size:13px;font-weight:700;color:var(--c)}
+
+/* ---------- 快速認識我 ---------- */
+.qt-card.tour-card{display:grid;gap:10px;box-sizing:border-box;padding:26px 22px 20px}
+.qt-card h2{margin:0 0 8px;font-size:22px}
+.qt-card button{display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;border-radius:14px;font:inherit;font-size:16px;font-weight:600;cursor:pointer}
+.qt-go{border:1px solid var(--ink);background:var(--ink);color:var(--surface)}
+.qt-go small{font-size:12px;font-weight:400;opacity:.8}
+.qt-skip{border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.qt-skip:hover{background:var(--soft)}
+
+.qt-bar{position:absolute;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:8;width:min(620px,calc(100% - 24px));display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;box-sizing:border-box;padding:12px 14px 14px 18px;border-top:4px solid var(--c);overflow:hidden}
+.qt-bar[hidden]{display:none}
+/* beside the island's own list, which is open on the left during the tour */
+@media (min-width:761px){body:has(.detail:not([hidden])) .qt-bar{left:calc(50% + 178px);width:min(620px,calc(100% - 388px))}}
+@media (min-width:761px) and (max-width:1100px){body:has(.detail:not([hidden])) .qt-bar{left:calc(50% + 158px);width:calc(100% - 348px);grid-template-columns:1fr}}
+.qt-seg{grid-column:1/-1;display:flex;gap:4px}
+.qt-seg i{position:relative;flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden}
+.qt-seg i.done{background:var(--c)}
+.qt-seg i.now::after{content:'';position:absolute;inset:0;background:var(--c);transform-origin:left}
+.qt-bar.run .qt-seg i.now::after{animation:qt-fill var(--dur,9s) linear forwards}
+@keyframes qt-fill{from{transform:scaleX(0)}}
+.qt-text{display:grid;gap:2px;min-width:0}
+.qt-text small{font:600 11px var(--mono);letter-spacing:.04em;color:var(--muted)}
+.qt-text b{font-size:17px;line-height:1.35}
+.qt-text span{font-size:14px;line-height:1.55}
+.qt-btns{display:flex;gap:6px;align-items:center}
+.qt-btns button{min-width:44px;height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer;white-space:nowrap}
+.qt-btns button:hover{background:var(--soft)}
+.qt-btns button:disabled{opacity:.35;cursor:default}
+.qt-btns #qt-prev,.qt-btns #qt-end{padding:0}
+.qt-btns #qt-next{border-color:var(--ink);background:var(--ink);color:var(--surface);font-weight:600}
+#d-items .item.qt-now{background:color-mix(in srgb,var(--c) 15%,transparent);box-shadow:inset 3px 0 0 var(--c)}
+@media (max-width:760px){
+  .qt-bar{left:max(8px,env(safe-area-inset-left,0px));right:max(8px,env(safe-area-inset-right,0px));bottom:auto;top:calc(70px + env(safe-area-inset-top,0px));transform:none;width:auto;grid-template-columns:1fr;gap:8px;padding:10px 12px 12px}
+  .qt-text b{font-size:16px}.qt-text span{font-size:13px}
+  .qt-btns #qt-open,.qt-btns #qt-next{flex:1}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .pp-panel,.pp-chip.bump .pp-mark{animation:none}
+  .pp-toast{transition:none}
+  .qt-bar.run .qt-seg i.now::after{animation:none}
+}

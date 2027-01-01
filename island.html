@@ -623,6 +623,8 @@ const C3 = {about:0xc8774e, work:0x4d73a0, tools:0xc9a227, lab:0x3f8f86, games:0
 
 /* ---------- UI: index ---------- */
 const $ = s => document.querySelector(s);
+// what just happened on the island, for island-extras.js (loaded only while its switch is on; see the end of this script)
+const tell=(type,detail={})=>document.dispatchEvent(new CustomEvent('yk-island',{detail:{type,...detail}}));
 const indexEl = $('#index'), listEl = $('#index-list');
 $('#index-sum').textContent = `${D.length} 座島 ／ ${total} 個去處`;
 document.querySelectorAll('[data-base]').forEach(a=>a.href=url(a.dataset.base));
@@ -679,6 +681,7 @@ function showDetail(d){
   $('#d-enter').onclick=e=>{e.preventDefault(); openItem(d.key,0);};
   detail.hidden=false;
   listEl.querySelectorAll('.district').forEach(el=>{const on=el.dataset.key===d.key; el.classList.toggle('open',on); el.querySelector('.d-head').setAttribute('aria-expanded',String(on));});
+  tell('detail',{key:d.key});
 }
 function hideDetail(){
   detail.hidden=true;
@@ -739,9 +742,11 @@ function openEntry(id,ctx){
   $('#r-prev').disabled = !(n>1 && i>0); $('#r-next').disabled = !(n>1 && i<n-1);
   reader.querySelector('.reader-foot').hidden = n<=1;
   reader.hidden=false; reader.classList.remove('app'); document.body.classList.add('reading'); updateOffset(); $('#r-close').focus({preventScroll:true});
+  tell('open',{id});
   if(e.app && ctx.autorun) runApp(e);
 }
 function runApp(e){
+  tell('app',{id:cur?.id,key:cur?.ctx.key});
   reader.classList.add('app'); updateOffset(); requestAnimationFrame(()=>{ const f=rApp.querySelector('iframe'); if(f) prepFrame(f); });
   rBody.hidden=true; rApp.hidden=false; $('#r-back').hidden=false;
   rApp.innerHTML = ON_SITE
@@ -761,7 +766,7 @@ function openItem(key,i){
   if(typeof pulsePin==='function') pulsePin(key,i);
 }
 let archMod=null;
-function closeReader(){ archMod?.disposeAll(); reader.hidden=true; reader.classList.remove('app'); document.body.classList.remove('reading'); updateOffset(); rApp.innerHTML=''; cur=null; if(lastFocus&&document.contains(lastFocus)) lastFocus.focus({preventScroll:true}); lastFocus=null; }
+function closeReader(){ archMod?.disposeAll(); reader.hidden=true; reader.classList.remove('app'); document.body.classList.remove('reading'); updateOffset(); rApp.innerHTML=''; cur=null; if(lastFocus&&document.contains(lastFocus)) lastFocus.focus({preventScroll:true}); lastFocus=null; tell('close'); }
 $('#r-close').addEventListener('click',closeReader);
 $('#r-back').addEventListener('click',()=>{ if(cur) openEntry(cur.id,{...cur.ctx,autorun:false}); });
 $('#r-prev').addEventListener('click',()=>{ if(cur?.ctx.key) openItem(cur.ctx.key,cur.ctx.index-1); });
@@ -1693,6 +1698,7 @@ function whereAt(x,z){
   return null;
 }
 function startDrive(walking=false){
+  tell(walking?'walk':'drive');
   if(state.focus) unfocus(); if(hunt.on && innerWidth<=760) endHunt();
   drive.on=true; drive.x=0; drive.z=4.2; drive.h=Math.PI/2; drive.v=0; drive.at='hub'; dcar.visible=true;
   if(!walking){ if(F3) seatDriver(); else loadFairy3D()?.then(f=>{ if(f && drive.on && !drive.walker) seatDriver(); }); }
@@ -1800,7 +1806,7 @@ function switchToCar(){
   drive.walker=false; drive.mk=null; drive.station=null; drive.park=null; $('#drive-prompt').hidden=true; drive.near=null;
   $('#walk-jump').hidden=true; F3.stopLocomote(); drive.v=0; drive.look=0;
   dcar.visible=true; dcar.userData.hl.intensity=12; dcar.position.set(drive.x,2,drive.z); dcar.rotation.y=drive.h;
-  seatDriver(); modeUI(CAR_UI);
+  seatDriver(); modeUI(CAR_UI); tell('drive');
 }
 function switchToWalk(){
   if(!drive.on || drive.walker || !F3) return;
@@ -1882,11 +1888,11 @@ function metroRideStep(dt){
     if(moveKey||J){ metroAct(); }
     else if(st.stop===r.stop && METRO.doorOpen()>.3){   // doors open: in she goes
       r.phase='boarding'; r.cam={look:0,pitch:drive.pitch,zoom:drive.zoom};
-      r.steps=[ walkTo(()=>SP(r.stop,1.5,PY(),0),1.6), walkTo(carPoint,1.6), walkTo(seatPoint,1.2), then(()=>{ r.phase='on'; F3.stopLocomote(); F3.play('sit'); drive.look=Math.PI/2; drive.pitch=.05; drive.zoom=1.4; hideDetail(); }) ];
+      r.steps=[ walkTo(()=>SP(r.stop,1.5,PY(),0),1.6), walkTo(carPoint,1.6), walkTo(seatPoint,1.2), then(()=>{ r.phase='on'; tell('metro'); F3.stopLocomote(); F3.play('sit'); drive.look=Math.PI/2; drive.pitch=.05; drive.zoom=1.4; hideDetail(); }) ];
     }
     else { const s=Math.ceil(METRO.secondsUntilStop(r.stop)); walkPrompt('wait'+s,`等車中，列車約 ${s} 秒後進站 · ${kbd()}取消`); }
   }
-  if(r.phase==='boarding' && st.stop==null){ r.steps=[]; r.phase='on'; F3.stopLocomote(); F3.play('sit'); drive.look=Math.PI/2; drive.pitch=.05; drive.zoom=1.4; hideDetail(); }   // never left on the platform
+  if(r.phase==='boarding' && st.stop==null){ r.steps=[]; r.phase='on'; tell('metro'); F3.stopLocomote(); F3.play('sit'); drive.look=Math.PI/2; drive.pitch=.05; drive.zoom=1.4; hideDetail(); }   // never left on the platform
   if(r.phase==='on'){
     const car=METRO.cars[1]; F3.root.position.copy(seatPoint()); F3.heading=seatYaw();   // seated (the sit motion plays)
     drive.h=car.rotation.y-Math.PI;
@@ -1941,7 +1947,7 @@ function parkRideStep(dt){
     if(moveKey||J){ drive.ride=null; drive.mk=null; return; }
     F3.locomote(0);
     const seat=ARCADE_PARK.seats.find(s=>s.ride===r.ride && !s.taken && atStation(s));
-    if(seat){ seat.taken='fairy'; r.seat=seat; r.phase='on';
+    if(seat){ seat.taken='fairy'; r.seat=seat; r.phase='on'; tell('ride',{ride:r.ride});
       F3.place(seat.anchor,RIDE_H,new THREE.Vector3(0,RIDE_FEET[r.ride],0)); F3.heading=0; F3.stopLocomote(); F3.play(RIDE_POSE[r.ride]); F3.carry(true);
       drive.zoom=Math.max(drive.zoom,RIDE_ZOOM[r.ride]); drive.pitch=Math.max(drive.pitch,.3); hideDetail(); }
     else walkPrompt('pwait'+r.ride,`等${RIDE_NAME[r.ride]}的空位過來… · ${kbd()}取消`);
@@ -2306,6 +2312,7 @@ function focusComp(){
   // from the outer side of the plaza, the lighthouse behind her
   const pos=comp.position.clone().add(compDir.clone().multiplyScalar(mobile?9:7.5)).add(new THREE.Vector3(0,COMP_FEET+(mobile?2.3:1.9),0));
   flyTo(pos,look); updateOffset(); compBubble.classList.add('on'); $('#hint').hidden=true; if(!playing) setTimeout(()=>playClip('welcome',false),700);
+  tell('comp');
 }
 function unfocus(){
   compBubble.classList.remove('on');
@@ -2336,7 +2343,9 @@ function tourPause(p){ tour.auto=!p; tourBar.classList.toggle('paused',p);
   const b=$('#tour-pause'); b.textContent=p?'▶':'❚❚'; b.setAttribute('aria-label',p?'繼續自動播放':'暫停自動播放');
   if(p) clearTimeout(tour.timer); else tourShow(); }
 function tourNext(){ if(tour.i<D.length-1){ tour.i++; tourShow(); } else endTour(true); }
+let extras=null;   // island-extras.js, once loaded: its 快速認識我 takes the place of this island-by-island tour
 function startTour(){
+  if(extras) return extras.startTour();
   tourWelcome.hidden=true; if(drive.on) stopDrive(); if(hunt.on) endHunt();
   compBubble.classList.remove('on'); tour.on=true; tour.i=0; tourBar.hidden=false; document.body.classList.add('touring');
   tourPause(false); $('#tour-next').focus({preventScroll:true});
@@ -2441,7 +2450,7 @@ if(window.__isl) window.__isl.music=MUSIC;
 const tLabels=$('#t-labels'), tNight=$('#t-night'), tSpin=$('#t-spin');
 tLabels.addEventListener('click',()=>{state.labels=!state.labels; tLabels.setAttribute('aria-pressed',state.labels); document.body.classList.toggle('no-labels',!state.labels);});
 $('#t-bird').addEventListener('click',()=>{ if(state.focus) unfocus(); else flyTo(new THREE.Vector3(0,Math.max(250,HOME.pos.length()),30),new THREE.Vector3(0,0,0)); });
-function setNight(v){state.night=v; tNight.setAttribute('aria-pressed',v); tNight.lastChild.textContent=v?'白天':'夜晚'; MUSIC.sync();}
+function setNight(v){state.night=v; tNight.setAttribute('aria-pressed',v); tNight.lastChild.textContent=v?'白天':'夜晚'; MUSIC.sync(); tell('night',{on:v});}
 tNight.addEventListener('click',()=>setNight(!state.night));
 tSpin.addEventListener('click',()=>{state.spin=!state.spin; tSpin.setAttribute('aria-pressed',state.spin); if(!state.spin) controls.autoRotate=false;});
 if(reduced){state.spin=false; tSpin.setAttribute('aria-pressed','false');}
@@ -2681,10 +2690,22 @@ function tick(){
   labelRenderer.render(scene,camera); window.__calls=renderer.info.render.calls;
   requestAnimationFrame(tick);
 }
+// Features under trial (快速認識我, 島民護照) live in island-extras.js behind a switch kept in this browser:
+// island.html?new=1 turns it on (and shows the welcome card again), island.html?new=0 turns it off.
+// While it is off nothing of them is loaded and the island is as it was.
+const extrasReady=(()=>{ let on=false, q=null;
+  try{ q=new URLSearchParams(location.search).get('new'); }catch{}
+  try{ if(q==='1'){ localStorage.setItem('yk-island-new','1'); localStorage.removeItem('yk-island-tour'); } else if(q==='0') localStorage.removeItem('yk-island-new');
+    on=localStorage.getItem('yk-island-new')==='1'; }catch{ on=q==='1'; }
+  if(!on) return Promise.resolve();
+  return import('./assets/island-city/island-extras.js?v=20270101-1')
+    .then(m=>{ extras=m.init({THREE,D,islands,C3,state,zoneState,scene,hub,mobile,reduced,focus,unfocus,focusComp,openItem,closeReader,pulsePin,stopDrive,isReading:()=>!reader.hidden,isDriving:()=>drive.on}); })
+    .catch(e=>console.warn('Island extras unavailable',e));
+})();
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
-  if(!seen && !location.hash){ setTimeout(()=>{ if(!state.focus){ tourWelcome.hidden=false; $('#tour-go').focus({preventScroll:true}); } try{localStorage.setItem('yk-island-tour','1');}catch{} },900); } },250); });   // first visit: offer the guided tour
+  if(!seen && !location.hash){ setTimeout(()=>extrasReady.then(()=>{ if(!state.focus){ tourWelcome.hidden=false; $('#tour-go').focus({preventScroll:true}); } try{localStorage.setItem('yk-island-tour','1');}catch{} }),900); } },250); });   // first visit: offer the guided tour
 // open an island from #about / #work etc.
 const h=location.hash.slice(1); if(islands[h]) setTimeout(()=>focus(h),400);
 </script>
