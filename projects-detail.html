@@ -188,7 +188,7 @@
       background-image: none;
     }
   </style>
-<link rel="stylesheet" href="assets/site-theme.css?v=20260914-scale80"><script src="assets/site-shell.js"></script><link rel="stylesheet" href="assets/content-pages.css?v=20260921-v18"><link rel="stylesheet" href="assets/site-language.css?v=20260927-en"><script src="assets/site-english.js?v=20261002-brandnotes1"></script><script src="assets/social-listening-language.js?v=20261014"></script><script src="assets/kol-language.js?v=20261014-creators"></script><script src="assets/site-language.js?v=20260927-continue"></script><link rel="stylesheet" href="assets/social-listening-case.css?v=20261014"><link rel="stylesheet" href="assets/kol-case.css?v=20261014-creators"><script src="assets/kol-schedule.js?v=20261014-creators" defer></script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<link rel="stylesheet" href="assets/site-theme.css?v=20260914-scale80"><script src="assets/site-shell.js"></script><link rel="stylesheet" href="assets/content-pages.css?v=20260921-v18"><link rel="stylesheet" href="assets/site-language.css?v=20260927-en"><script src="assets/site-english.js?v=20261002-brandnotes1"></script><script src="assets/social-listening-language.js?v=20261014"></script><script src="assets/kol-language.js?v=20261014-creators"></script><script src="assets/update-202612-language.js?v=20270101-1"></script><script src="assets/site-language.js?v=20260927-continue"></script><link rel="stylesheet" href="assets/social-listening-case.css?v=20261014"><link rel="stylesheet" href="assets/kol-case.css?v=20261014-creators"><script src="assets/kol-schedule.js?v=20261014-creators" defer></script><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">import { mountAll } from "./assets/arch3d.js?v=20261031-2"; const box = document.getElementById("case-study-container"); const run = () => mountAll(box || document); if (box) new MutationObserver(run).observe(box, { childList: true, subtree: true }); run();</script>
 </head>
 <body data-content-page="true" class="min-h-screen flex flex-col relative overflow-x-hidden bg-grid">
@@ -658,6 +658,62 @@
         solution: "1.【已落地 / Phase 1】為 Instagram、Facebook、Website、Campaign 等入口規劃專屬 Tracked Entry Link，讓 MAAC 可辨識來源並寫入對應 Tag；建立 source_、campaign_ 為主的 Tag Taxonomy，並訂出 category_value 命名規則。\n2.【規劃中 / Phase 2-3】規劃 interest_、behavior_、member_、purchase_ 標籤延伸，以及 Segment Rule 與 Welcome Journey、Retargeting 等 Marketing Automation。\n3.【評估中 / Phase 4】參與鳳新 POS × MAAC Open API 串接評估，盤點 Member ID / Phone / LINE UID 識別方式與 Transaction 資料 Mapping 需求。",
         results: "• 建立可辨識會員來源的 CRM 基礎與一致的 Tag 命名邏輯。\n• 將「導流」由單純加好友轉為可追蹤的會員資料來源。\n• 為後續 Segment、Journey Automation 與 POS 資料整合預留架構。\n• 目前僅 Phase 1（Data Foundation）已落地上線，Phase 2-4 為規劃／評估階段，尚未實作。"
       },
+        "kb-copilot": {
+          "title": "航空業客服知識庫｜知識移轉與 AI Copilot 導入",
+          "category": "PROJECT_MANAGEMENT",
+          "heroImage": "assets/case-kb-copilot.svg",
+          "heroCaption": "示意圖依專案流程重新繪製；客戶名稱、系統畫面與內部資料不公開。",
+          "stats": [
+            {
+              "label": "HTML 寫法歸納",
+              "value": "7 類 43 種"
+            },
+            {
+              "label": "編修訓練教材",
+              "value": "6 單元"
+            },
+            {
+              "label": "格式清理規則",
+              "value": "18 條"
+            }
+          ],
+          "role": "協同專案管理｜知識移轉、編修規範與教育訓練",
+          "timeline": "2026.11 起／進行中",
+          "budget": "企業客戶導入專案（去識別化呈現）",
+          "background": "航空業客戶的客服中心要汰換舊的知識系統，改用新的知識庫，並在上面導入 AI 搜尋與 Copilot。舊系統的知識以 HTML 儲存，新平台改用 Markdown，內容必須先轉檔、校對，才能交給後續的翻譯、貼標與 AI 服務使用。專案由客戶、知識庫平台團隊與 AI 服務供應商三方協作；我協同專案經理推進，並負責知識移轉、編修規範與教育訓練。",
+          "challenge": "1. 舊知識的 HTML 寫法不一致，同一種版面有多種寫法，直接轉檔會留下多餘符號或跑版。\n2. 客服同仁習慣所見即所得的編輯器，改用 Markdown 後需要清楚的規則與上手教材。\n3. 內容會先切段再提供 AI 搜尋使用，標題層級與表格寫法會影響切段結果。\n4. 三方各有時程與交付物，問題要能重現、能追蹤，才不會卡在來回確認。",
+          "solution": "1. 轉檔規則整理：把舊內容的 HTML 寫法歸納為 7 類、43 種，逐一對照轉換結果與處理方式。\n2. 核對與清理工具：製作在瀏覽器內執行的工具，可對照 HTML 與 Markdown、預覽畫面，並以 18 條規則清掉編輯器留下的多餘格式；資料不離開瀏覽器。\n3. 編修規範與範本：草擬 4 層標題、5 種允許格式、3 種答案範本與 9 項發布檢查。\n4. 手冊與教育訓練：撰寫編修手冊與速查手冊，製作 6 單元、9 種基本情境的訓練教材。\n5. 切段影響說明：以簡報說明內容如何依段落結構切分，以及編修時要避免的寫法。\n6. 測試回報：驗收測試期間，把編修與語系問題整理成重現步驟、預期與實際結果，回報研發。\n7. 專案看板：整理三方分工、各階段範圍與待辦，製作專案全貌與進度看板。",
+          "resultsHeading": "4. 成果／目前狀態 (Current Status)",
+          "results": "• 完成 7 類、43 種 HTML 寫法的轉換對照，作為轉檔修正與核對的依據。\n• 完成編修手冊、速查手冊與 6 單元訓練教材；編修規範為初稿，持續依回饋調整。\n• 格式清理工具已可使用，通用版本收錄在本站工具房（Markdown 格式清理、Word 貼上轉 Markdown）。\n• 專案分階段進行中，AI 搜尋與 Copilot 階段尚未上線，因此不列成效數字。"
+        },
+        "b2b-site-revamp": {
+          "title": "B2B 軟體公司官網改版｜盤點、原型與維護手冊",
+          "category": "MARTECH_AUTOMATION",
+          "heroImage": "assets/case-site-revamp.svg",
+          "heroCaption": "示意圖依工作流程重新繪製；公司名稱、產品畫面與未發佈的設計稿不公開。",
+          "stats": [
+            {
+              "label": "首輪盤點",
+              "value": "25 項修改"
+            },
+            {
+              "label": "逐頁比對",
+              "value": "10 頁 × 2 版"
+            },
+            {
+              "label": "目前狀態",
+              "value": "尚未發佈"
+            }
+          ],
+          "role": "網站健檢、方案比較、原型製作與維護文件",
+          "timeline": "2026.12 起／進行中",
+          "budget": "公司內部專案",
+          "background": "任職公司的官網以 Strikingly 建置，文字、連結與設定有多處需要修正，產品頁也需要更清楚地呈現使用情境與畫面。我參與這次改版的盤點、方案比較、互動原型與維護文件。網站尚未發佈，公司與產品名稱不公開。",
+          "challenge": "1. 修改意見分散在不同人與會議中，需要整理成可以逐項確認的清單。\n2. 平台以內建版塊為主，客製版型必須顧及之後能不能自己維護。\n3. 同時有兩個改版版本，需要並排比較才能決定方向。\n4. 互動效果用文字很難溝通，需要能實際操作的示意。",
+          "solution": "1. 網站健檢：首輪盤點 25 項修改，分為文字、連結、設定與版型四類，附現況標示、改後示意與業界參考，並挑出 3 項優先處理。\n2. 兩版比對：把兩個改版版本的 10 個頁面逐頁並排，含電腦與手機畫面，比較版面、內容量與後台維護方式。\n3. 互動原型：以 AI 協作製作可操作的示意，包含首頁版型、產品頁的步驟切換與滑鼠動態，以及成長歷程時間軸的 2 組 A/B 方案。\n4. 會議後對照：把會議決議整理成 9 項 Before / After，逐項確認修改結果。\n5. 維護手冊：撰寫後台操作說明，涵蓋改字、換圖與影片、增刪客戶標誌、新增歷程年份與發佈注意事項。",
+          "resultsHeading": "4. 成果／目前狀態 (Current Status)",
+          "results": "• 完成兩輪修改清單：首輪 25 項，第二輪 11 項建議與 3 項上線前待辦。\n• 完成 10 頁、兩個版本、電腦與手機的逐頁比對。\n• 完成多個互動原型，以及 9 項會議修改的 Before / After 對照。\n• 完成後台操作說明，供後續內容維護使用。\n• 網站尚未發佈，因此不列流量或轉換成效。"
+        },
       "n8n-attendance": {
         "title": "n8n｜內部打卡系統與流程自動化",
         "category": "SYSTEM_AUTOMATION",

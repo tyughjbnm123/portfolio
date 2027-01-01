@@ -10,7 +10,9 @@
     {id:'prompt',short:'AI 指令庫',title:'AI 指令庫',category:'工作整理',purpose:'把指令與圖片效果一起收藏。',description:'保存指令內容與成果圖，透過關鍵字、平台和標籤找到需要的指令，再複製取用；新增與管理需登入。',path:'prompt-library.html',imageVersion:'20260920-prompt-image',steps:['查看成果圖','找到對應指令','複製取用'],alt:'左側是零食品牌聚會視覺的示範指令，右側是三位好友在暖紅餐桌分享零食的既有作品，示意指令與圖片一起收藏。'},
     {id:'slides',short:'簡報圖解',title:'簡報圖解助手',category:'簡報與溝通',purpose:'把想說的，變成看得懂的圖。',description:'貼上內容、選擇表達目的，比較三種圖解方式。調整文字與配色，再下載圖片放進簡報。',path:'slide-visualizer.html',image:'assets/tool-preview-slides.svg?v=20260926-mvp',steps:['整理表達重點','比較三種圖解','修改與下載'],alt:'簡報圖解助手示範：建立任務、在本機執行、回報結果，整理為三步流程圖。'}
     ,{id:'prd',short:'PRD 產生器',title:'PRD 產生器',category:'工作與簡報',purpose:'需求寫清楚，開發才不會重做。',description:'照欄位填寫背景、目標、使用者故事、功能需求與驗收條件，自動排成完整 PRD，附完整度檢查與流程圖，可匯出 Markdown 或 PDF。',path:'prd-builder.html',image:'assets/tool-preview-prd.webp?v=20261023',steps:['選範本或從空白開始','照欄位填寫','檢查缺漏並匯出'],alt:'PRD 產生器畫面：左側完整度檢查、中間欄位填寫、右側即時排版的 PRD 文件。'},
-    {id:'music',short:'旋律創作',title:'旋律創作工具',category:'音樂創作',purpose:'把腦中的旋律，留下來。',description:'用虛擬鋼琴彈奏與錄製，保留音長、停頓和和弦。下載 WAV 與音符資料，再整理成可貼到 Suno 的風格描述。',path:'music/',image:'assets/tool-preview-music.webp?v=20261017',steps:['彈奏與錄製','下載旋律音檔','整理風格指令'],alt:'旋律創作工具實際畫面：兩個八度的鋼琴、錄製控制與音符時間軸。'}
+    {id:'music',short:'旋律創作',title:'旋律創作工具',category:'音樂創作',purpose:'把腦中的旋律，留下來。',description:'用虛擬鋼琴彈奏與錄製，保留音長、停頓和和弦。下載 WAV 與音符資料，再整理成可貼到 Suno 的風格描述。',path:'music/',image:'assets/tool-preview-music.webp?v=20261017',steps:['彈奏與錄製','下載旋律音檔','整理風格指令'],alt:'旋律創作工具實際畫面：兩個八度的鋼琴、錄製控制與音符時間軸。'},
+    {id:'mdclean',short:'Markdown 清理',title:'Markdown 格式清理',category:'工作與簡報',purpose:'貼上 Markdown，清掉編輯器留下的多餘格式。',description:'左邊貼上原始 Markdown，右邊即時得到清理結果。自動處理 &nbsp;、多餘的 <br />、空的粗體、外露的 **、多餘跳脫字元與重疊清單符號，共 18 條規則；內容只在瀏覽器內處理。',path:'md-clean/',image:'assets/tool-preview-mdclean.svg?v=20270101',steps:['貼上原始 Markdown','查看清理結果與預覽','複製結果'],alt:'Markdown 格式清理示意：左側是帶有 &nbsp; 與多餘符號的原始資料，右側是清理後的結果。'},
+    {id:'word2md',short:'Word 轉 Markdown',title:'Word 貼上轉 Markdown',category:'工作與簡報',purpose:'從 Word 複製、貼上，直接得到 Markdown。',description:'把 Word 內容貼進左邊，右邊即時轉成 Markdown，可修改、預覽與複製。保留編號清單、縮排、粗體、連結與表格，並提醒圖片、合併儲存格與追蹤修訂；內容只在瀏覽器內處理。',path:'md-clean/word.html',image:'assets/tool-preview-word2md.svg?v=20270101',steps:['從 Word 複製內容','貼上並檢查結果','複製 Markdown'],alt:'Word 貼上轉 Markdown 示意：左側是含編號清單與表格的 Word 內容，右側是轉換後的 Markdown。'}
   ];
 
   const categories=[
@@ -278,6 +280,54 @@
         "Prepare a prompt"
       ],
       "alt": "An 88-key piano with recording controls and a note timeline."
+    }
+  },
+  "mdclean": {
+    "group": "work",
+    "tags": [
+      "Markdown",
+      "格式清理"
+    ],
+    "tagsEn": [
+      "Markdown",
+      "Cleanup"
+    ],
+    "en": {
+      "short": "Markdown cleanup",
+      "title": "Markdown cleanup",
+      "purpose": "Paste Markdown and strip the leftovers editors add.",
+      "description": "Paste raw Markdown on the left and get a cleaned result on the right. 18 rules handle &nbsp;, stray <br />, empty bold, exposed **, needless escapes and doubled list markers. Everything runs in the browser.",
+      "steps": [
+        "Paste raw Markdown",
+        "Review the result and preview",
+        "Copy the result"
+      ],
+      "alt": "Raw Markdown with leftover markup on the left and the cleaned result on the right."
+    }
+  },
+  "word2md": {
+    "group": "work",
+    "tags": [
+      "Word",
+      "Markdown",
+      "轉換"
+    ],
+    "tagsEn": [
+      "Word",
+      "Markdown",
+      "Convert"
+    ],
+    "en": {
+      "short": "Word to Markdown",
+      "title": "Word to Markdown",
+      "purpose": "Copy from Word, paste, and get Markdown.",
+      "description": "Paste Word content on the left and get Markdown on the right to edit, preview and copy. Numbered lists, indentation, bold, links and tables are kept, with notes on images, merged cells and tracked changes. Everything runs in the browser.",
+      "steps": [
+        "Copy from Word",
+        "Paste and check the result",
+        "Copy the Markdown"
+      ],
+      "alt": "Word content with a numbered list and a table on the left, converted Markdown on the right."
     }
   }
 };

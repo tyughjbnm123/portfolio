@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 協作與個人工具｜郭奕圻 YI-CHI KUO</title>
+<meta name="description" content="由我定義需求與驗收、AI 協作完成的六個個人工具與原型：AI SHARE、互動簡報、影像創作助手、LocalFlow AI、台股小視窗與對練機器人。">
+<link rel="stylesheet" href="assets/site-theme.css?v=20260914-scale80">
+<link rel="stylesheet" href="assets/content-pages.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/creative-lab.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/exploration-pages.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/slimbot-v28.css?v=20260924-components">
+<link rel="stylesheet" href="assets/update-202612.css?v=20270101-1">
+<script src="assets/site-shell.js"></script>
+<link rel="stylesheet" href="assets/site-language.css?v=20260927-en"><script src="assets/site-english.js?v=20261002-brandnotes1"></script><script src="assets/update-202612-language.js?v=20270101-1"></script><script src="assets/site-language.js?v=20260927-continue"></script></head><body data-content-page="true" class="cl-page exploration-page slimbot-page u12-page">
+<a class="yk-skip" href="#tool-workspace">跳至主要內容</a>
+<div class="yk-site-nav"><a class="yk-site-brand" href="index.html">YI-CHI KUO<span>PERSONAL UNIVERSE</span></a><div class="yk-site-nav-actions"><a class="yk-room-back" href="index.html#lab">↖ 回到探索分類</a><button class="yk-theme-toggle" type="button" aria-label="切換深淺色">◐</button></div></div>
+<nav class="yk-content-nav" aria-label="四大主導覽"><a href="index.html#about"><span>01</span>我是誰</a><a href="index.html#work"><span>02</span>我做過什麼</a><a href="index.html#tools"><span>03</span>我的工具房</a><a href="index.html#lab" aria-current="true"><span>04</span>我正在探索</a></nav>
+<nav class="yk-explore-nav" aria-label="我正在探索的分類"><span class="yk-explore-nav-label">探索分類</span><div><a data-explore-section="ai-visual" href="ai-visual.html"><span>01</span>AI 商業與社群視覺</a><a data-explore-section="ar" href="spark-ar.html"><span>02</span>Spark AR 濾鏡</a><a data-explore-section="kks" href="kks-interaction.html"><span>03</span>KKS 場景互動</a><a data-explore-section="automation" href="bluestacks-automation.html"><span>04</span>BlueStacks 腳本</a><a data-explore-section="videos" href="youtube.html"><span>05</span>剪輯與 YouTube</a><a data-explore-section="next" href="comfyui.html"><span>06</span>AI 影像工作流</a><a data-explore-section="slimbot" href="slimbot.html"><span>07</span>SlimBot 自動化</a><a data-explore-section="photography" href="photography.html"><span>08</span>攝影作品</a><a data-explore-section="ai-collab" href="ai-collab.html" aria-current="page"><span>09</span>AI 協作與個人工具</a><a data-explore-section="cafe-sim" href="cafe-sim.html"><span>10</span>經營模擬原型</a></div></nav>
+<main id="tool-workspace">
+  <header class="sb-intro">
+    <div><p class="cl-eyebrow">04.09 / AI COLLABORATION</p><h1 id="u12-title">AI 協作<br>與個人工具</h1></div>
+    <div class="sb-intro-copy"><p class="sb-lead">我定義需求與驗收，AI 負責寫程式。<br>把自己遇到的麻煩，做成用得上的工具。</p><p class="sb-description">以下六個專案由我規劃、拆解任務並逐版檢查，程式由 Claude、Codex 等 AI 協作完成。功能與完成度依當時的文件紀錄整理。</p></div>
+  </header>
+
+  <figure class="u12-figure">
+    <img src="assets/explore-ai-collab.svg" alt="AI 協作示意：由我定義問題、拆解任務並檢查每一版；Claude 與 Codex 透過共用進度接續任務並回報。" width="1600" height="1000" fetchpriority="high">
+    <figcaption>需求與驗收由我負責；不同的 AI 透過共用進度接續同一件事。</figcaption>
+  </figure>
+
+  <section class="u12-section" aria-labelledby="u12-projects-title">
+    <h2 id="u12-projects-title">六個專案</h2>
+    <p class="u12-note">都是為了解決自己遇到的問題而做，目前是個人使用的版本，尚未對外發行。</p>
+    <div class="u12-projects">
+      <article class="u12-project"><header><h3>AI SHARE</h3><span class="u12-status" data-state="live">已在使用</span></header><p class="u12-tagline">讓不同的 AI 接力做同一件事，不掉棒。</p><dl><div><dt>問題</dt><dd>Claude 與 Codex 輪流處理同一件事時，容易忘記目標、重做，或互相覆蓋對方的修改。</dd></div><div><dt>做法</dt><dd>在專案資料夾內保存任務目標與進度版本，用認領鎖避免同時修改；透過 Hooks 與 Claude 外掛，在對話開始時自動帶入進度，本機看板可以查看與派工。以 Python 標準庫實作。</dd></div><div><dt>完成度</dt><dd>2026.11 的盤點紀錄為 0.9.1 版、約 5,194 行程式、55 項自動測試。主管檢視與工作單等管理功能仍在規劃。</dd></div></dl></article>
+      <article class="u12-project"><header><h3>Interactive Presentation Studio</h3><span class="u12-status" data-state="live">已可使用</span></header><p class="u12-tagline">能點、能改、存在自己電腦裡的簡報。</p><dl><div><dt>問題</dt><dd>想要版面可以精準控制、現場能互動，而且資料留在自己電腦的簡報工具。</dd></div><div><dt>做法</dt><dd>在瀏覽器裡編輯，簡報存成 deck.json 與圖片檔，會自動儲存與備份。因為內容就是檔案，Claude 與 Codex 可以直接修改。</dd></div><div><dt>完成度</dt><dd>2026.11 的文件紀錄為第一階段功能完成；AI 生成與 PPTX 匯入目前停用。</dd></div></dl></article>
+      <article class="u12-project"><header><h3>影像創作助手</h3><span class="u12-status" data-state="live">已可使用</span></header><p class="u12-tagline">畫一百張，還是同一個人。</p><dl><div><dt>問題</dt><dd>用 AI 做系列圖時，角色的臉和造型常常每一張都不一樣。</dd></div><div><dt>做法</dt><dd>本機桌面工具。角色庫保存人設、參考圖集與 AI 描述；開一張任務單後，Codex 透過自製的 MCP 插件領單、生圖並回填結果，也可以接上 ComfyUI。</dd></div><div><dt>完成度</dt><dd>簡報紀錄為 0.1.35 版，累積約 15 個版本，每版有 10 到 30 項檢查。手機版、服裝庫與短劇頁目前是示意稿。</dd></div></dl></article>
+      <article class="u12-project"><header><h3>LocalFlow AI</h3><span class="u12-status" data-state="live">已可使用</span></header><p class="u12-tagline">在自己的電腦上串自動化流程。</p><dl><div><dt>問題</dt><dd>想像 n8n 那樣把步驟串起來，但資料與執行都留在自己的 Windows 電腦。</dd></div><div><dt>做法</dt><dd>用觸發、處理、輸出三類節點連成流程，以本機網頁操作；有草稿與發布、執行紀錄、網域白名單與機密遮蔽。</dd></div><div><dt>完成度</dt><dd>2026.11 的紀錄為 23 個節點已完成，另有 9 個規劃中。</dd></div></dl></article>
+      <article class="u12-project"><header><h3>台股小視窗</h3><span class="u12-status" data-state="live">已可使用</span></header><p class="u12-tagline">放在桌面角落，就能看一眼股價。</p><dl><div><dt>問題</dt><dd>不想為了看一眼股價，就打開整套券商軟體。</dd></div><div><dt>做法</dt><dd>Python 與 tkinter 做的桌面小視窗，讀取證交所資料，以 Yahoo 作為備援；自選清單存在 watchlist.json。</dd></div><div><dt>完成度</dt><dd>約 400 行程式，每 5 秒更新一次。走勢線、到價提醒與打包成執行檔尚未製作。</dd></div></dl></article>
+      <article class="u12-project"><header><h3>對練機器人</h3><span class="u12-status" data-state="prototype">原型</span></header><p class="u12-tagline">AI 扮客戶，你來應對。</p><dl><div><dt>問題</dt><dd>客服與業務的應對練習，很難隨時找到人陪練。</dd></div><div><dt>做法</dt><dd>4 個情境、3 種難度，用文字或語音與 AI 客戶對話；卡住時可以要提示，結束後依 4 個面向評分，並給逐句建議。情境中的客戶、商品與規則都是虛構的。</dd></div><div><dt>完成度</dt><dd>原型，需要連接 AI 服務才能運作，所以這裡只放說明，沒有開放試用。</dd></div></dl></article>
+    </div>
+  </section>
+
+  <section class="sb-highlights" aria-labelledby="u12-method-title">
+    <h2 id="u12-method-title">共通做法</h2>
+    <dl class="sb-component-list">
+      <div class="sb-component-row"><dt><strong>我的角色</strong><span>｜需求與驗收</span></dt><dd>先寫清楚要解決的問題與完成條件，再把工作拆成可以單獨檢查的小任務。</dd></div>
+      <div class="sb-component-row"><dt><strong>交接</strong><span>｜共用進度</span></dt><dd>用 AI SHARE 保存目標與目前進度，換一個 AI 或換一天，都能從上次停下的地方接續。</dd></div>
+      <div class="sb-component-row"><dt><strong>檢查</strong><span>｜清單與測試</span></dt><dd>用檢查清單或自動測試確認每一版，例如影像創作助手每版有 10 到 30 項檢查，AI SHARE 有 55 項自動測試。</dd></div>
+    </dl>
+  </section>
+  <a class="exploration-back" href="index.html#lab">↖ 回到探索主題</a>
+</main>
+<footer class="yk-site-footer"><span>© 2026 郭奕圻 YI-CHI KUO</span><a href="index.html#lab">回到探索 ↗</a></footer>
+</body></html>

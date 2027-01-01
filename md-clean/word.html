@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>Word 貼上轉 Markdown｜郭奕圻 YI-CHI KUO</title>
+<meta name="description" content="把 Word 內容直接貼上並轉成 Markdown：保留編號清單、縮排、粗體、連結與表格，內容只在瀏覽器內處理。">
+<meta name="viewport" content="width=device-width,initial-scale=1"><style>*{box-sizing:border-box;min-width:0}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111522,#e6e9f2);--mute:light-dark(#566078,#9aa3ba);--line:light-dark(#d5dbea,#263052);--zone:light-dark(#f4f6fc,#121933);--acc:#1240e0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+html,body{height:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","Microsoft JhengHei",sans-serif;display:flex;flex-direction:column}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:12px 16px;border-top:4px solid var(--acc);border-bottom:1px solid var(--line)}
+h1{font-size:22px;margin:0;line-height:1.2}h2{font-size:16px;margin:0 auto 0 0}
+.back,.sibling{font-size:14px;color:var(--mute);text-decoration:none;padding:8px 0}.back:hover,.sibling:hover{color:var(--ink);text-decoration:underline}
+button{min-height:44px;padding:0 14px;font:inherit;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#stat{color:var(--mute);margin-left:auto}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+section{display:flex;flex-direction:column;gap:8px;padding:12px 16px 16px;min-height:0}section+section{border-left:1px solid var(--line)}
+.h{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-height:44px}
+.box{flex:1;min-height:240px;overflow:auto;border:1px solid var(--line);border-radius:6px;padding:12px 16px;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+textarea.box{resize:none;font:15px/1.6 ui-monospace,Consolas,"Noto Sans TC",monospace;background:var(--zone)}
+#in p{margin:0 0 6px}.box table{border-collapse:collapse;max-width:100%}.box td,.box th{border:1px solid var(--line);padding:4px 8px}
+#in:empty::before{content:"在 Word 選取內容，按 Ctrl+C，點這裡再按 Ctrl+V。內容只在瀏覽器內處理，不會上傳。";color:var(--mute)}
+.box pre{background:var(--zone);padding:8px;overflow:auto}
+@media(max-width:700px){html,body{height:auto}main{grid-template-columns:minmax(0,1fr)}section+section{border-left:0;border-top:1px solid var(--line)}.box{min-height:300px}#stat{margin:0;width:100%}}</style></head><body>
+<header><a class="back" href="../tools.html?category=work">↖ 工具房</a><h1>Word 貼上轉 Markdown</h1><button id="demo">放入範例</button><button id="clear">清空</button><a class="sibling" href="index.html">Markdown 格式清理 ↗</a><span id="stat" role="status"></span></header>
+<main><section><div class="h"><h2 id="l1">Word 內容</h2></div><div id="in" class="box" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="l1" spellcheck="false"></div></section>
+<section><div class="h"><h2>轉換結果</h2><button class="pri" id="copy">複製結果</button><button id="tm" aria-selected="true">Markdown</button><button id="tp" aria-selected="false">預覽</button></div>
+<textarea id="out" class="box" spellcheck="false" aria-label="Markdown，可直接修改"></textarea><div id="pv" class="box" hidden></div></section></main>
+<script src="lib/lute.min.js"></script>
+<script src="lib/clean-md.js"></script>
+<script src="lib/word2md.js"></script>
+<script>
+{
+const {cleanMd}=window.MDClean;
+// 範例為虛構內容，模擬桌面版 Word 複製出來的 HTML（清單用 mso-list 段落表示）。
+const ig=(mark)=>`<span style='mso-list:Ignore'>${mark}<span style='font:7.0pt "Times New Roman"'>&nbsp;&nbsp;&nbsp;&nbsp; </span></span>`;
+const li=(list,level,indent,mark,body)=>`<p class=MsoListParagraph style='margin-left:${indent}.0pt;text-indent:-24.0pt;mso-list:${list} level${level} lfo1'>${ig(mark)}${body}</p>`;
+const DEMO=`<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta name=ProgId content=Word.Document><style>p.MsoNormal{margin:0cm}</style></head><body lang=ZH-TW>
+<!--StartFragment-->
+<h1>年度員工旅遊報名須知</h1>
+<p class=MsoNormal>今年旅遊地點為<b>宜蘭礁溪</b>，行程與交通資訊請見<a href="https://example.com/trip">活動頁面</a>。</p>
+${li('l0',1,24,'一.','報名方式')}
+${li('l1',1,24,'1.','請於 <b>5 月 15 日</b>前填寫線上表單')}
+${li('l1',2,48,'a.','正職員工：公司全額補助')}
+${li('l1',2,48,'b.','約聘人員：補助一半')}
+${li('l1',1,24,'2.','每人限報一次，<s>可現場補報</s>逾期恕不受理')}
+<p class=MsoNormal style='margin-left:24.0pt'>如需更改資料，請於截止日前重新送出表單。</p>
+${li('l2',1,24,'二.','費用與住宿')}
+<table border=1 cellspacing=0 cellpadding=0>
+<tr><td><p class=MsoNormal><b>項目</b></p></td><td><p class=MsoNormal><b>說明</b></p></td></tr>
+<tr><td><p class=MsoNormal>住宿</p></td><td><p class=MsoNormal>雙人房</p><p class=MsoNormal>可加床</p></td></tr>
+<tr><td><p class=MsoNormal>眷屬</p></td><td><p class=MsoNormal>費用自付，每人限帶 2 位</p></td></tr>
+</table>
+<!--EndFragment-->
+</body></html>`;
+const $=i=>document.getElementById(i);let lute=null;try{lute=Lute.New();lute.SetSanitize(true)}catch(e){}
+const say=s=>$('stat').textContent=s;
+// 左側只重建純排版標籤，不帶入 Word 的樣式、圖片與程式碼
+const OK=/^(p|div|h[1-6]|ul|ol|li|table|thead|tbody|tr|td|th|b|strong|i|em|u|s|br|span|ins)$/;
+function safe(src,dst){for(const n of src.childNodes){if(n.nodeType===3){dst.append(n.nodeValue);continue}if(n.nodeType!==1)continue;const g=n.tagName.toLowerCase();if(/^(style|script|head|title|xml|meta|link|del)$/.test(g))continue;if(g==='img'){dst.append('〔圖片〕');continue}
+ const e=document.createElement(OK.test(g)?g:'span');const m=(n.getAttribute('style')||'').match(/margin-left:\s*([\d.]+)pt/);if(m&&g==='p')e.style.paddingLeft=Math.min(120,+m[1])+'pt';if(/font-weight:\s*(bold|700)/.test(n.getAttribute('style')||''))e.style.fontWeight=700;
+ for(const a of['colspan','rowspan','start']){const v=n.getAttribute(a);if(/^\d+$/.test(v||''))e.setAttribute(a,v)}safe(n,e);dst.append(e)}}
+function pv(){const o=$('pv');if(lute)o.innerHTML=lute.Md2HTML($('out').value);else o.textContent='預覽元件無法載入，請看 Markdown。'}
+function go(html,text){const box=$('in');box.replaceChildren();let md,info={img:0,del:0,merge:0};
+ if(html){const d=new DOMParser().parseFromString(html.replace(/<!--\[if[^\]]*(?:vml|mso)[^\]]*\]>[\s\S]*?<!\[endif\]-->/gi,'').replace(/<!\[[^>]*\]>/g,''),'text/html');safe(d.body,box);const r=word2md(html);md=r.md;info=r.info}else{box.textContent=text;box.style.whiteSpace='pre-wrap';md=text}
+ if(html)box.style.whiteSpace='';
+ $('out').value=cleanMd(md,html?{escape:false}:{},lute||{Md2HTML:()=>null}).text;pv();
+ const n=[];if(!html)n.push('貼上的是純文字，沒有 Word 格式');else n.push('已轉換');if(info.img)n.push(info.img+' 張圖片要另外上傳');if(info.merge)n.push('表格有合併儲存格，請核對');if(info.del)n.push('已略過 '+info.del+' 處追蹤修訂的刪除文字');say(n.join('；'))}
+$('in').addEventListener('paste',e=>{e.preventDefault();const c=e.clipboardData;const h=c.getData('text/html'),t=c.getData('text/plain');if(h||t)go(h,t);else say('剪貼簿裡沒有文字')});
+$('in').addEventListener('beforeinput',e=>{if(e.inputType!=='insertFromPaste')e.preventDefault()});$('in').addEventListener('drop',e=>e.preventDefault());
+$('out').addEventListener('input',pv);
+const tab=p=>{$('out').hidden=p;$('pv').hidden=!p;$('tm').setAttribute('aria-selected',!p);$('tp').setAttribute('aria-selected',p);if(p)pv()};
+$('tm').onclick=()=>tab(false);$('tp').onclick=()=>tab(true);
+$('demo').onclick=()=>go(DEMO,'');$('clear').onclick=()=>{$('in').replaceChildren();$('out').value='';pv();say('');$('in').focus()};
+$('copy').onclick=async()=>{const t=$('out').value;if(!t)return say('沒有可複製的內容');try{await navigator.clipboard.writeText(t);say('已複製，可直接貼進編輯器')}catch(e){tab(false);$('out').select();say(document.execCommand('copy')?'已複製，可直接貼進編輯器':'請在右邊全選後按 Ctrl+C')}};
+go(DEMO,'');say('目前是範例，直接貼上就會換成你的內容');
+}
+</script></body></html>

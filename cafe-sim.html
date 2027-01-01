@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>咖啡廳經營模擬原型｜郭奕圻 YI-CHI KUO</title>
+<meta name="description" content="個人學習用的經營模擬遊戲原型：先分析同類遊戲的機制，再以 Unity／C# 重新實作，並用 WBS 與模擬健檢管理進度與平衡。">
+<link rel="stylesheet" href="assets/site-theme.css?v=20260914-scale80">
+<link rel="stylesheet" href="assets/content-pages.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/creative-lab.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/exploration-pages.css?v=20260921-v18">
+<link rel="stylesheet" href="assets/slimbot-v28.css?v=20260924-components">
+<link rel="stylesheet" href="assets/update-202612.css?v=20270101-1">
+<script src="assets/site-shell.js"></script>
+<link rel="stylesheet" href="assets/site-language.css?v=20260927-en"><script src="assets/site-english.js?v=20261002-brandnotes1"></script><script src="assets/update-202612-language.js?v=20270101-1"></script><script src="assets/site-language.js?v=20260927-continue"></script></head><body data-content-page="true" class="cl-page exploration-page slimbot-page u12-page">
+<a class="yk-skip" href="#tool-workspace">跳至主要內容</a>
+<div class="yk-site-nav"><a class="yk-site-brand" href="index.html">YI-CHI KUO<span>PERSONAL UNIVERSE</span></a><div class="yk-site-nav-actions"><a class="yk-room-back" href="index.html#lab">↖ 回到探索分類</a><button class="yk-theme-toggle" type="button" aria-label="切換深淺色">◐</button></div></div>
+<nav class="yk-content-nav" aria-label="四大主導覽"><a href="index.html#about"><span>01</span>我是誰</a><a href="index.html#work"><span>02</span>我做過什麼</a><a href="index.html#tools"><span>03</span>我的工具房</a><a href="index.html#lab" aria-current="true"><span>04</span>我正在探索</a></nav>
+<nav class="yk-explore-nav" aria-label="我正在探索的分類"><span class="yk-explore-nav-label">探索分類</span><div><a data-explore-section="ai-visual" href="ai-visual.html"><span>01</span>AI 商業與社群視覺</a><a data-explore-section="ar" href="spark-ar.html"><span>02</span>Spark AR 濾鏡</a><a data-explore-section="kks" href="kks-interaction.html"><span>03</span>KKS 場景互動</a><a data-explore-section="automation" href="bluestacks-automation.html"><span>04</span>BlueStacks 腳本</a><a data-explore-section="videos" href="youtube.html"><span>05</span>剪輯與 YouTube</a><a data-explore-section="next" href="comfyui.html"><span>06</span>AI 影像工作流</a><a data-explore-section="slimbot" href="slimbot.html"><span>07</span>SlimBot 自動化</a><a data-explore-section="photography" href="photography.html"><span>08</span>攝影作品</a><a data-explore-section="ai-collab" href="ai-collab.html"><span>09</span>AI 協作與個人工具</a><a data-explore-section="cafe-sim" href="cafe-sim.html" aria-current="page"><span>10</span>經營模擬原型</a></div></nav>
+<main id="tool-workspace">
+  <header class="sb-intro">
+    <div><p class="cl-eyebrow">04.10 / GAME PROTOTYPE</p><h1 id="u12-title">咖啡廳經營<br>模擬原型</h1></div>
+    <div class="sb-intro-copy"><p class="sb-lead">先把一款經營遊戲拆清楚，<br>再用 Unity 自己做一遍。</p><p class="sb-description">個人學習用、未公開發行的原型。分析同類經營遊戲的機制後，以 Unity／C# 重新實作，並用工作分解與模擬健檢來管理進度與平衡。角色與場景使用第三方遊戲素材，僅在本機研究，因此這裡不放遊戲畫面。</p></div>
+  </header>
+
+  <figure class="u12-figure">
+    <img src="assets/explore-cafe-sim.svg" alt="咖啡廳經營模擬原型示意：機制分析、工作分解、可玩原型、模擬健檢四個步驟；健檢中顧客結帳率由調整前 14%，經第一次修正 48%，到新版 61%，再加 2 位店員為 79%。" width="1600" height="1000" fetchpriority="high">
+    <figcaption>先分析、再排工項、做出可玩版本，最後用模擬檢查平衡。</figcaption>
+  </figure>
+
+  <section class="sb-highlights" aria-labelledby="u12-work-title">
+    <h2 id="u12-work-title">做了什麼</h2>
+    <dl class="sb-component-list">
+      <div class="sb-component-row"><dt><strong>機制分析</strong><span>｜13 個系統</span></dt><dd>把參考遊戲的玩法整理成 13 個系統、60 多個視窗與 16 條規則對照，當作重做時的規格。</dd></div>
+      <div class="sb-component-row"><dt><strong>素材盤點</strong><span>｜能力表</span></dt><dd>盤點手上可用的動作與服裝素材，分成「已接上、可用、缺件」三類，先知道缺什麼，再排工作。</dd></div>
+      <div class="sb-component-row"><dt><strong>工作分解</strong><span>｜14 大類、107 項</span></dt><dd>分四批推進。2026.12 上旬的紀錄：完成 85 項、部分完成 19 項、未做 1 項、決定不做 2 項。</dd></div>
+      <div class="sb-component-row"><dt><strong>模擬健檢</strong><span>｜連續營業 7 天</span></dt><dd>用模擬連續營業 7 天檢查經濟平衡。顧客結帳率從 14% 調到 61%，再加 2 位店員可到 79%；每次只改一個變因，重跑確認誤差。</dd></div>
+      <div class="sb-component-row"><dt><strong>操作流程</strong><span>｜建築模式</span></dt><dd>找出建築模式的 5 個操作卡點，改成用左鍵選單操作。</dd></div>
+      <div class="sb-component-row"><dt><strong>台詞表</strong><span>｜54 句</span></dt><dd>整理 54 句日文台詞與中文翻譯，分成店員、客人、熟客與特殊客人四類。</dd></div>
+      <div class="sb-component-row"><dt><strong>角色資料轉換</strong><span>｜Python → Unity</span></dt><dd>用 Python 產生組裝用的 JSON，讓 Unity 直接組出角色，不必轉換模型與骨架；同時列出物理與表情等限制。</dd></div>
+    </dl>
+  </section>
+
+  <section class="sb-highlights" aria-labelledby="u12-status-title">
+    <h2 id="u12-status-title">目前狀態</h2>
+    <dl class="sb-component-list">
+      <div class="sb-component-row"><dt><strong>已完成</strong><span>｜核心循環</span></dt><dd>核心的營業循環已經可以遊玩（2026.12 上旬的紀錄）。</dd></div>
+      <div class="sb-component-row"><dt><strong>待處理</strong><span>｜下一步</span></dt><dd>介面文字排版、服裝方向的決定，以及特殊客人與小遊戲的前置工作。</dd></div>
+    </dl>
+  </section>
+
+  <section class="sb-highlights" aria-labelledby="u12-method-title">
+    <h2 id="u12-method-title">用到的專案管理方法</h2>
+    <dl class="sb-component-list">
+      <div class="sb-component-row"><dt><strong>先拆解，再排程</strong></dt><dd>先把規則與畫面整理清楚，才排工作分解，避免做到一半才發現漏項。</dd></div>
+      <div class="sb-component-row"><dt><strong>單一變因</strong></dt><dd>調整平衡時一次只改一個數值，並重跑模擬，確認差異不是誤差。</dd></div>
+      <div class="sb-component-row"><dt><strong>問題分級</strong></dt><dd>健檢找到的問題依 P0 到 P2 分級，照優先順序處理。</dd></div>
+    </dl>
+  </section>
+  <a class="u12-related" href="kks-interaction.html">相關探索：KKS 互動與場景擴充 ↗</a><br>
+  <a class="exploration-back" href="index.html#lab">↖ 回到探索主題</a>
+</main>
+<footer class="yk-site-footer"><span>© 2026 郭奕圻 YI-CHI KUO</span><a href="index.html#lab">回到探索 ↗</a></footer>
+</body></html>
