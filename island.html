@@ -1691,6 +1691,7 @@ function whereAt(x,z){
     const a=Math.atan2(dz,dx)+o.g.rotation.y, seg=Math.PI/3, local=(((a+seg/2)%seg)+seg)%seg-seg/2, edge=INR/Math.cos(local);
     if(rr<=edge && rr>=6.6){ const night=state.nightT>.5; for(const [i,L] of o.landmarks.entries()){ const A=night&&o.annexPos?.[i], lp=o.g.localToWorld((A||L).clone()); if(Math.hypot(x-lp.x,z-lp.z)<(A?o.annexR[i]*.85:3.2)) return null; }
       if(state.nightT>.5 && o.towers) for(const b of o.towers){ _tw.set(b.x,0,b.z); o.g.localToWorld(_tw); if(Math.hypot(x-_tw.x,z-_tw.z)<b.r) return null; }
+      if(k==='lab' && CAFE && CAFE.blocks(x,z)) return null;
       return k; }
     const along=x*o.dir.x+z*o.dir.z, across=Math.abs(-x*o.dir.z+z*o.dir.x);
     if(along>6.6 && along<RING-INR+1 && across<=1.45) return 'bridge:'+k;
@@ -2010,6 +2011,7 @@ function driveStep(dt){
   // nearest pin within reach
   let best=null, bd=2.6;
   if(islands[drive.at]){ const o=islands[drive.at]; o.pinLocal.forEach((pl,i)=>{ _pw.copy(pl); o.g.localToWorld(_pw); const d=Math.hypot(_pw.x-drive.x,_pw.z-drive.z); if(d<bd){bd=d; best={key:o.data.key,i};} }); }
+  if(CAFE && drive.at==='lab' && CAFE.item>=0 && CAFE.doorDistance(drive.x,drive.z)<2.2) best={key:'lab',i:CAFE.item};   // at the café's door
   if((best?.key!==drive.near?.key)||(best?.i!==drive.near?.i)){ drive.near=best; const pr=$('#drive-prompt');
     if(best){ const it=D.find(x=>x.key===best.key).items[best.i]; pr.style.setProperty('--c',`var(--c-${best.key})`); pr.innerHTML=`<kbd>${matchMedia('(hover:hover)').matches?'E':'點一下'}</kbd>打開「${esc(it.t)}」`; pr.hidden=false; if(typeof pulsePin==='function') pulsePin(best.key,best.i); }
     else pr.hidden=true; }
@@ -2064,6 +2066,7 @@ function loadPhysics(){
       stat(new CANNON.Box(new CANNON.Vec3(1.8,.25,len/2)),mid.x,1.75,mid.z,Math.atan2(o.dir.x,o.dir.z));
     }
     stat(new CANNON.Cylinder(7.3,7.3,2,16),0,1,0);                                      // hub
+    if(CAFE && CAFE.state>=5){ const c=CAFE.root.localToWorld(new THREE.Vector3(...CAFE.box.at)); stat(new CANNON.Box(new CANNON.Vec3(...CAFE.box.half)),c.x,c.y,c.z,islands.lab.g.rotation.y+CAFE.root.rotation.y); }   // the café
     // the car is moved by hand every frame, so it must never fall asleep (a sleeping body stops colliding)
     const carBody=new CANNON.Body({allowSleep:false,type:CANNON.Body.KINEMATIC,shape:new CANNON.Box(new CANNON.Vec3(.62,.45,1.18))}); world.addBody(carBody);
     const KIND={cone:{mass:1.6,slow:.985,shape:()=>new CANNON.Cylinder(.08,.32,.76,8)},crate:{mass:5,slow:.93,shape:()=>new CANNON.Box(new CANNON.Vec3(.45,.45,.45))}};
@@ -2270,6 +2273,7 @@ let hoverDirty=false;
 canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse')return; setPtr(e); hoverDirty=true; });
 function hoverPick(){ if(!hoverDirty) return; hoverDirty=false;
   const h=pickHit(), k=h?h.object.userData.key:null; state.hover=k; canvas.style.cursor=k?'pointer':'grab';
+  if(CAFE){ const on=!!h?.object.userData.direct && k===state.focus; if(on&&!CAFE.hover) pulsePin(k,CAFE.item); CAFE.hover=on; }
   const z=zoneFromHit(h); zoneState.hover = z && z.key===state.focus ? z : null; }
 canvas.addEventListener('pointerleave',()=>{ zoneState.hover=null; });
 canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
@@ -2280,14 +2284,14 @@ canvas.addEventListener('pointerup',e=>{
   if(k&&k===state.focus&&islands[k]){
     const it=h.object.userData.item, o=islands[k];
     // a pin you can see opens its item; anything else in a zone shows that zone, and a second click opens its first item
-    if(it!=null && o.zones[o.zoneOf[it]].t>.5){ openItem(k,it); return; }
+    if(it!=null && (h.object.userData.direct || o.zones[o.zoneOf[it]].t>.5)){ openItem(k,it); return; }
     const z=zoneFromHit(h);
     if(z){ const shown=o.zones[z.zi].t>.5; zoneState.sticky=z;
       if(shown && h.object.userData.item==null && h.object.userData.zone!=null){ const first=o.zoneOf.indexOf(z.zi); if(first>=0) openItem(k,first); }
       return; } }
   if(k==='me') clickMe(); else if(k==='comp') focusComp(); else if(k) focus(k); else if(state.focus) unfocus();
 });
-canvas.addEventListener('pointerleave',()=>{state.hover=null;});
+canvas.addEventListener('pointerleave',()=>{state.hover=null; if(CAFE) CAFE.hover=false;});
 controls.addEventListener('start',()=>{fly=null; state.idle=0;});
 
 function flyTo(pos,look){ zoomTo=null; if(reduced){camera.position.copy(pos); controls.target.copy(look); fly=null; return;} fly={pos:pos.clone(),look:look.clone()}; }
@@ -2708,7 +2712,11 @@ const extrasReady=(()=>{ let on=false, q=null;
 { let k=0; try{ k=+new URLSearchParams(location.search).get('cafe')||0; }catch{}
   // its one real light is made here, before the first frame, so switching it on later never recompiles the shaders; phones get none
   let light=null; if(k>=4&&!mobile){ light=new THREE.PointLight(0xffc98a,0,9,1.6); islands.lab.g.add(light); }
-  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-4').then(m=>{ CAFE=m.createCafe({parent:islands.lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced}}); if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
+  // from layer 5 the café opens its project (the item with id cafe-sim) and is solid: see CAFE in whereAt, driveStep, hoverPick, loadPhysics
+  const lab=islands.lab, item=lab.data.items.findIndex(it=>it.id==='cafe-sim'), pick=o=>{ o.userData={key:'lab',item,zone:lab.zoneOf[item],direct:true}; pickables.push(o); };
+  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-8').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
+    if(k>=5) WALK.queue.push(walkSurfaces().find(s=>s.g===lab.g));   // the strollers' walking grid, now with the café in it
+    if(window.__isl) Object.assign(window.__isl,{cafe:CAFE,whereAt,drive,walkers}); }).catch(e=>console.warn('Cafe unavailable',e)); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
