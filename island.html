@@ -115,11 +115,10 @@ body.driving .metro-panel,body.reading .metro-panel{display:none}
 .close{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:20px;line-height:1;color:var(--muted)}
 .close:hover{background:var(--soft);color:var(--ink)}
 .detail-body{overflow:auto;padding:0 12px 8px;overscroll-behavior:contain}
-.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:7px 8px;border-radius:12px;text-decoration:none}
+.item{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:10px 8px;border-radius:12px;text-decoration:none}
 .item:hover{background:var(--soft)}
 .item b{font-family:var(--mono);font-size:12px;color:var(--c);font-variant-numeric:tabular-nums}
 .item span{font-size:14px;line-height:1.4;min-width:0}
-.item small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
 .item i{font-style:normal;color:var(--muted)}
 .detail-foot{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px 10px;border-top:1px solid var(--line)}
 .detail-foot button,.detail-foot a{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 14px;height:36px;font-size:13px;line-height:1;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
@@ -677,7 +676,7 @@ function showDetail(d){
   $('#d-eyebrow').textContent=`Island ${d.no} · ${d.en}`;
   $('#d-title').textContent=d.name;
   $('#d-lede').textContent=d.lede;
-  $('#d-items').innerHTML=groupsOf(d).map(gr=>`<div class="g-head">${gr.g}</div>`+gr.items.map(it=>`<button class="item" type="button" data-i="${it.i}"><b>${String(it.i+1).padStart(2,'0')}</b><span>${it.t}<small>${it.s}</small></span><i>›</i></button>`).join('')).join('');
+  $('#d-items').innerHTML=groupsOf(d).map(gr=>`<div class="g-head">${gr.g}</div>`+gr.items.map(it=>`<button class="item" type="button" data-i="${it.i}"><b>${String(it.i+1).padStart(2,'0')}</b><span>${it.t}</span><i>›</i></button>`).join('')).join('');
   $('#d-enter').onclick=e=>{e.preventDefault(); openItem(d.key,0);};
   detail.hidden=false;
   listEl.querySelectorAll('.district').forEach(el=>{const on=el.dataset.key===d.key; el.classList.toggle('open',on); el.querySelector('.d-head').setAttribute('aria-expanded',String(on));});
