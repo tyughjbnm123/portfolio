@@ -3,6 +3,7 @@
 // layer k, so any layer can be looked at again.
 //
 //   1  blockout   grey volumes: where it stands, how big it is, where people walk
+//   2  props      the real shapes, still clay-coloured: shopfront, awning, name board, roof cup, pergola, furniture
 //
 // Café space: origin on the ground at the middle of the building, +Y up, +Z the front (the terrace and the ring
 // road), X along the road. One unit is the island's unit: a zone hall is 3.8 wide and 2.4 high, a person about 1.2.
@@ -15,6 +16,7 @@
 //   wide   78 straight above the island's centre
 import * as THREE from 'three';
 import { blockout } from './01-blockout.js';
+import { props } from './02-props.js';
 
 // Where it stands in the lab island's own frame: the grass between the 互動體驗 and 自動化腳本 halls, inside the ring
 // road, clear of the night main building and the night annexes as well (checked by casting rays down, day and night).
@@ -24,7 +26,7 @@ const GROUND = 2;   // the island's surface in its own frame
 export function createCafe({ parent, state = 1 }) {
   const root = new THREE.Group(); root.name = 'cafe';
   root.position.set(CAFE_SITE.x, GROUND, CAFE_SITE.z); root.rotation.y = CAFE_SITE.yaw; parent.add(root);
-  const layers = [blockout()];                      // layers[k-1] is layer k
+  const layers = [blockout(), props()];             // layers[k-1] is layer k
   layers.forEach(L => root.add(L.group));
   let now = 0;
   function setState(k) { now = Math.max(1, Math.min(layers.length, k | 0)); layers.forEach((L, i) => { L.group.visible = L.shownAt(i + 1, now); }); return now; }
