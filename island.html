@@ -1746,7 +1746,7 @@ for(const ev of ['pointerup','pointercancel','lostpointercapture']) joyZone.addE
   if(e.pointerId===lookId){ lookId=null; drive.looking=false; }
 });
 joyZone.addEventListener('contextmenu',e=>e.preventDefault());
-if(/[?&]debug\b/.test(location.search)){ window.__isl={drive,camera,controls,dcar,whereAt,islands,THREE,scene,walkers,hub,towers:TOWERS,people:{doors:HALL_DOORS,night:NIGHT_DOORS,park:()=>ARCADE_PARK,pickRide,pickDoor,hallPt,startAct}}; window.__renderer=renderer; }
+if(/[?&]debug\b/.test(location.search)){ window.__isl={drive,camera,controls,renderer,dcar,whereAt,islands,THREE,scene,walkers,hub,towers:TOWERS,people:{doors:HALL_DOORS,night:NIGHT_DOORS,park:()=>ARCADE_PARK,pickRide,pickDoor,hallPt,startAct}}; window.__renderer=renderer; }
 const DKEYS={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ShiftLeft:'run',ShiftRight:'run'};
 addEventListener('keydown',e=>{ if(!drive.on||!reader.hidden||e.target.closest('input,textarea,select')) return;
   if(DKEYS[e.code]){ e.preventDefault(); drive.input[DKEYS[e.code]]=1; }
@@ -2714,9 +2714,9 @@ const extrasReady=(()=>{ let on=false, q=null;
   let light=null; if(k>=4&&!mobile){ light=new THREE.PointLight(0xffc98a,0,9,1.6); islands.lab.g.add(light); }
   // from layer 5 the café opens its project (the item with id cafe-sim) and is solid: see CAFE in whereAt, driveStep, hoverPick, loadPhysics
   const lab=islands.lab, item=lab.data.items.findIndex(it=>it.id==='cafe-sim'), pick=o=>{ o.userData={key:'lab',item,zone:lab.zoneOf[item],direct:true}; pickables.push(o); };
-  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-8').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
+  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-9').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
     if(k>=5) WALK.queue.push(walkSurfaces().find(s=>s.g===lab.g));   // the strollers' walking grid, now with the café in it
-    if(window.__isl) Object.assign(window.__isl,{cafe:CAFE,whereAt,drive,walkers}); }).catch(e=>console.warn('Cafe unavailable',e)); }
+    if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
