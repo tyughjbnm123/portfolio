@@ -2461,7 +2461,7 @@ setInterval(()=>{ const n=TPE.info().night; if(n!==tpeNight){ tpeNight=n; setNig
 
 
 const _m4=new THREE.Matrix4(), _q=new THREE.Quaternion(), _s=new THREE.Vector3(), _p=new THREE.Vector3();
-let CITY=null, HARBOR=null, METRO=null, cityLoading=null, STEAM=null;
+let CITY=null, HARBOR=null, METRO=null, cityLoading=null, STEAM=null, CAFE=null;
 // Lab steam (confirmed trial effect): desktop only, at night, while the lab is on screen. Phones, touch-only
 // devices and reduced motion never download the noise or add the extra depth pass.
 const steamOK=!mobile&&!reduced&&!matchMedia('(hover: none) and (pointer: coarse)').matches&&renderer.capabilities.isWebGL2;
@@ -2572,6 +2572,7 @@ function tick(){
   state.nightT+= ((state.night?1:0)-state.nightT)*Math.min(1,dt*2.5);
   const n=state.nightT;
   if(ARCADE_PARK)ARCADE_PARK.update(dt,n,{paused:document.hidden||!reader.hidden});
+  if(CAFE&&!document.hidden)CAFE.update(dt,n);
   if(ANNEX&&!document.hidden)ANNEX.tick(n>.08?dt:0);
   if(CITY?.tick&&!document.hidden&&n>.08)CITY.tick(dt);
   if(PHYS&&PHYS.night!==(n>.5)){ PHYS.night=n>.5; PHYS.dayBodies.forEach(b=>b.collisionResponse=!PHYS.night); PHYS.nightBodies.forEach(b=>b.collisionResponse=PHYS.night); }
@@ -2704,9 +2705,10 @@ const extrasReady=(()=>{ let on=false, q=null;
 })();
 // The café on the lab island is being built layer by layer (assets/island-city/cafe/). island.html?cafe=N shows it
 // as it stood after layer N; without the parameter nothing of it is loaded.
-let CAFE=null;
 { let k=0; try{ k=+new URLSearchParams(location.search).get('cafe')||0; }catch{}
-  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-3').then(m=>{ CAFE=m.createCafe({parent:islands.lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools}}); if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
+  // its one real light is made here, before the first frame, so switching it on later never recompiles the shaders; phones get none
+  let light=null; if(k>=4&&!mobile){ light=new THREE.PointLight(0xffc98a,0,9,1.6); islands.lab.g.add(light); }
+  if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-4').then(m=>{ CAFE=m.createCafe({parent:islands.lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced}}); if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}

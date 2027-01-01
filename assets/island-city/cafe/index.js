@@ -5,6 +5,7 @@
 //   1  blockout   grey volumes: where it stands, how big it is, where people walk
 //   2  props      the real shapes, still clay-coloured: shopfront, awning, name board, roof cup, pergola, furniture
 //   3  finish     colour (the island's own materials), the lettering on the name board, and the planting
+//   4  night      the café after dark in warm yellow (sign, windows, lanterns, bulbs, light on the ground), and steam
 //
 // Café space: origin on the ground at the middle of the building, +Y up, +Z the front (the terrace and the ring
 // road), X along the road. One unit is the island's unit: a zone hall is 3.8 wide and 2.4 high, a person about 1.2.
@@ -19,6 +20,7 @@ import * as THREE from 'three';
 import { blockout } from './01-blockout.js';
 import { props } from './02-props.js';
 import { finish } from './03-finish.js';
+import { night } from './04-night.js';
 
 // Where it stands in the lab island's own frame: the grass between the 互動體驗 and 自動化腳本 halls, inside the ring
 // road, clear of the night main building and the night annexes as well (checked by casting rays down, day and night).
@@ -26,14 +28,17 @@ export const CAFE_SITE = { key: 'lab', x: -10.6, z: 0, yaw: -Math.PI / 2 };
 const GROUND = 2;   // the island's surface in its own frame
 
 // kit: the island's material helper and colours { mat, W, CREAM, WOOD, DARK, SAND, ROCK, accent, terracotta, pink, yellow }
+// and, for the night, { light, reduced }: a point light made by the page before its first frame (or none), reduced motion
 export function createCafe({ parent, state = 1, kit }) {
   const root = new THREE.Group(); root.name = 'cafe';
   root.position.set(CAFE_SITE.x, GROUND, CAFE_SITE.z); root.rotation.y = CAFE_SITE.yaw; parent.add(root);
-  const L1 = blockout(), L2 = props(), L3 = finish(L2, kit);
-  const layers = [L1, L2, L3];                      // layers[k-1] is layer k
+  const L1 = blockout(), L2 = props(), L3 = finish(L2, kit), L4 = night(L2, L3.colour, kit);
+  const layers = [L1, L2, L3, L4];                  // layers[k-1] is layer k
   layers.forEach(L => root.add(L.group));
   let now = 0;
   function setState(k) { now = Math.max(1, Math.min(layers.length, k | 0)); layers.forEach((L, i) => { L.group.visible = L.shownAt(i + 1, now); }); layers.forEach(L => L.onState && L.onState(now)); return now; }
   setState(state);
-  return { root, layers, setState, get state() { return now; }, update() { } };
+  // dt: seconds since the last frame; n: 0 by day .. 1 at night
+  function update(dt, n) { for (const L of layers) if (L.update) L.update(dt, n, now); }
+  return { root, layers, setState, get state() { return now; }, update };
 }
