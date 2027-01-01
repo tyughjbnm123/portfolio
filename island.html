@@ -1523,7 +1523,7 @@ const meBubbleEl=document.createElement('div'); meBubbleEl.className='bubble'; m
 const meBubble=new CSS2DObject(meBubbleEl); meBubble.position.set(0,3.75,0); ME.root.add(meBubble);
 let sayTimer=0;
 function say(text,ms=3400){ meBubbleEl.textContent=text; meBubbleEl.classList.add('on'); clearTimeout(sayTimer); sayTimer=setTimeout(()=>meBubbleEl.classList.remove('on'),ms); }
-const HELLO=['嗨，被你發現了！歡迎來我的島。','點任何一座島，都可以走進去看看。','我負責網站、CRM 和流程自動化專案。','右上角可以切回網頁版喔。'];
+const HELLO=['嗨，被你發現了！歡迎來我的島。','點任何一座島，都可以走進去看看。','我負責網站、CRM、知識庫與流程自動化專案。','右上角可以切回網頁版喔。'];
 let helloI=0;
 
 // walking route: hub → bridge → stroll around an island → back → next island
