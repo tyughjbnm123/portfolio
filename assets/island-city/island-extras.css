@@ -41,7 +41,7 @@ body.driving .pp-chip,body.reading .pp-chip,body.touring .pp-chip{display:none}
 .pp-nm{font-size:14px;font-weight:600;white-space:nowrap}
 .pp-nm i{display:inline-block;width:26px;font:italic 600 13px var(--mono);color:var(--c)}
 .pp-stamps{display:flex;flex-wrap:wrap;gap:4px}
-.pp-stamps i{width:12px;height:12px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)}
+.pp-stamps i{box-sizing:border-box;width:13px;height:13px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--c) 50%,transparent)}
 .pp-stamps i.on{background:var(--c);border-color:var(--c)}
 .pp-ct{font:12px var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .pp-exp{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:start;padding:12px 8px 0;border-top:1px solid var(--line)}
@@ -68,7 +68,7 @@ body.driving .pp-chip,body.reading .pp-chip,body.touring .pp-chip{display:none}
   @keyframes pp-up{from{opacity:0;transform:translateY(24px)}}
   .pp-head{padding:14px 56px 10px 16px}
   .pp-row{grid-template-columns:108px 1fr auto;gap:8px}
-  .pp-stamps{gap:3px}.pp-stamps i{width:10px;height:10px}
+  .pp-stamps{gap:3px}.pp-stamps i{width:10px;height:10px}   /* thirteen fit on one line of a 390px phone */
   .pp-exp{grid-template-columns:1fr}.pp-exp h3{margin:0}
   .pp-foot{padding-bottom:10px}
 }
