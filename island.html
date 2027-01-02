@@ -2722,7 +2722,7 @@ const extrasReady=(()=>{ let on=false, q=null;
 // The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1..6 for now:
 // without it nothing is fetched and every hall stays as it was.
 { let k=0; try{ k=+new URLSearchParams(location.search).get('halls')||0; }catch{}
-  if(k>0) hallsReady=import('./assets/island-city/halls/index.js?v=20270102-5').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
+  if(k>0) hallsReady=import('./assets/island-city/halls/index.js?v=20270102-7').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
     kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,C3,reduced,mobile,doors:HALL_DOORS}, annexOf:s=>ANNEX?.placed.find(p=>p.key===s.key&&p.zone===s.zone)?.root.parent,
     pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; o.userData.hall=1; pickables.push(o); }})).then(H=>{ HALLS=H; WALK.mode=null;   // strollers go round the new shapes
     if(window.__isl) window.__isl.halls=H; return H; }).catch(e=>{ console.warn('Halls unavailable; the original ones are kept.',e); return null; }); }

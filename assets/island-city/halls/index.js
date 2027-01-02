@@ -19,7 +19,8 @@ const ISLANDS = { lab: {
     .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) },
   work: {
     blockout: () => import('./work-1-blockout.js').then(m => m.blockout),
-    layers: () => Promise.all([import('./work-2-props.js'), import('./work-3-finish.js'), import('./work-4-night.js')]).then(([a, b, c]) => [a.props, b.finish, c.night]) } };
+    layers: () => Promise.all([import('./work-2-props.js'), import('./work-3-finish.js'), import('./work-4-night.js'), import('./work-5-interact.js'), import('./work-6-perf.js')])
+      .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) } };
 const KEEP = [0, 3, 4], MAX = 6, OWN_NIGHT = 4, ALIVE = 5;      // landmark()'s pieces that stay: plinth, doorway, door
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -32,6 +33,7 @@ export async function createHalls({ spots, nameOf, state = MAX, pick, kit, annex
     for (const s of spots.filter(s => s.key === key)) {
       const h = { key, zone: s.zone, name: nameOf(s), spot: s, layers: [null], hidden: s.original.filter((o, i) => !KEEP.includes(i)) };   // layers[0] is the blockout
       for (const make of makers) { const L = make(h.name, { kit, layers: h.layers, spot: s, live, pick: o => pick && pick(o, s) }); if (!L) break; h.layers.push(L); if (L.group) add(h, L); }
+      for (const i of KEEP) s.original[i].traverse(o => { if (o.isMesh) o.userData.hall = 1; });      // the pieces that stay are the hall too, for the pointer
       h.top = h.layers.length; halls.push(h);      // the highest layer this hall has (layers[i] is layer i + 1; the draft counts even before it is fetched)
     }
   }
