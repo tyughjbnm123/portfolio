@@ -20,7 +20,8 @@ const ISLANDS = { lab: {
   work: {
     blockout: () => import('./work-1-blockout.js').then(m => m.blockout),
     layers: () => Promise.all([import('./work-2-props.js'), import('./work-3-finish.js'), import('./work-4-night.js'), import('./work-5-interact.js'), import('./work-6-perf.js')])
-      .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) } };
+      .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) },
+  tools: { blockout: () => import('./tools-1-blockout.js').then(m => m.blockout) } };                           // a grey draft so far
 const KEEP = [0, 3, 4], MAX = 6, OWN_NIGHT = 4, ALIVE = 5;      // landmark()'s pieces that stay: plinth, doorway, door
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
