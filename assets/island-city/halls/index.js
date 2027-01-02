@@ -14,7 +14,7 @@
 // Islands are at different stages. Asked for a state a hall does not have yet, it shows the highest it has, unless
 // all it has is the grey draft: that is for looking at with ?halls=1, and otherwise the hall stays as it was.
 // how many of layers 2 to 6 each island has so far (0: only its grey draft); files are <island>-<layer>-<name>.js
-const STAGE = { lab: 5, work: 5, tools: 5, about: 0 }, FILES = ['props', 'finish', 'night', 'interact', 'perf'];
+const STAGE = { lab: 5, work: 5, tools: 5, about: 3 }, FILES = ['props', 'finish', 'night', 'interact', 'perf'];
 const ISLANDS = {}; for (const k in STAGE) ISLANDS[k] = { blockout: () => import(`./${k}-1-blockout.js`).then(m => m.blockout),
   layers: STAGE[k] && (() => Promise.all(FILES.slice(0, STAGE[k]).map((f, i) => import(`./${k}-${i + 2}-${f}.js`).then(m => m[f])))) };
 const KEEP = [0, 3, 4], MAX = 6, OWN_NIGHT = 4, ALIVE = 5;      // landmark()'s pieces that stay: plinth, doorway, door
