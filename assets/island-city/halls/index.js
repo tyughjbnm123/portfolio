@@ -4,25 +4,28 @@
 //   2 props      the real pieces, in clay
 //   3 finish     the island's colours
 //   4 night      its own night-city look; the hall stays after dark instead of giving way to a night annex
-// Interaction and merging come next and are listed here as they arrive.
+//   5 interact   the door works after dark too, it is offered to someone on foot, the building swells under the pointer
+//   6 perf       one mesh per building instead of one per material
 //
 // island.html hands over its halls (ANNEX_SPOTS): the group each one stands in and the pieces it is made of
 // now. From state 1 on those pieces are hidden, all but the plinth, the doorway and the door that strollers
 // open, which stay where they are; setState(0) puts everything back as it was.
 const ISLANDS = { lab: {
   blockout: () => import('./lab-1-blockout.js').then(m => m.blockout),
-  layers: () => Promise.all([import('./lab-2-props.js'), import('./lab-3-finish.js'), import('./lab-4-night.js')]).then(([a, b, c]) => [a.props, b.finish, c.night]) } };
-const KEEP = [0, 3, 4], MAX = 4, OWN_NIGHT = 4;      // landmark()'s pieces that stay: plinth, doorway, door
+  layers: () => Promise.all([import('./lab-2-props.js'), import('./lab-3-finish.js'), import('./lab-4-night.js'), import('./lab-5-interact.js'), import('./lab-6-perf.js')])
+    .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) } };
+const KEEP = [0, 3, 4], MAX = 6, OWN_NIGHT = 4, ALIVE = 5;      // landmark()'s pieces that stay: plinth, doorway, door
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export async function createHalls({ spots, nameOf, state = MAX, pick, kit, annexOf = () => null }) {
   const halls = [], first = Math.max(0, Math.min(MAX, Math.round(state))); let now = 0;
+  const live = { hover: null, swap: s => !!annexOf(s) };      // what the layers may ask: which hall is under the pointer, whether a night annex was fetched for a hall
   const add = (h, L) => { L.group.visible = false; h.spot.parent.add(L.group); if (pick) L.group.traverse(o => { if (o.isMesh) pick(o, h.spot); }); };
   for (const key in ISLANDS) {
     const makers = await ISLANDS[key].layers();
     for (const s of spots.filter(s => s.key === key)) {
       const h = { key, zone: s.zone, name: nameOf(s), spot: s, layers: [null], hidden: s.original.filter((o, i) => !KEEP.includes(i)) };   // layers[0] is the blockout
-      for (const make of makers) { const L = make(h.name, { kit, layers: h.layers, spot: s }); if (!L) break; h.layers.push(L); if (L.group) add(h, L); }
+      for (const make of makers) { const L = make(h.name, { kit, layers: h.layers, spot: s, live, pick: o => pick && pick(o, s) }); if (!L) break; h.layers.push(L); if (L.group) add(h, L); }
       if (h.layers.length > 1) halls.push(h);
     }
   }
@@ -41,6 +44,11 @@ export async function createHalls({ spots, nameOf, state = MAX, pick, kit, annex
   return { halls, setState, get state() { return now; },
     // a hall that has its own night is never swapped for a night annex, so island.html need not fetch one for it
     ownNight: s => first >= OWN_NIGHT && halls.some(h => h.spot === s),
+    // from layer 5 on: this hall is there after dark, door and all
+    stays: (key, zone) => now >= ALIVE && halls.some(h => h.key === key && h.zone === zone),
+    set hover(id) { live.hover = id; }, get hover() { return live.hover; },
+    // the hall whose door someone on foot at (x, z) stands before, if any
+    doorNear(key, x, z) { for (const h of halls) if (h.key === key && h.layers[4] && h.layers[4].near(x, z)) return h.spot; return null; },
     update(dt, n) {
       for (const h of halls) {
         for (const L of h.layers) if (L && L.update) L.update(dt, n, now);

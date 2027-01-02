@@ -1088,19 +1088,19 @@ function startAct(w,p,n){ const r=Math.random(), kind=n>.5?(r<.5?'point':'phone'
 function hallPt(L,z){ return new THREE.Vector3(L.position.x+Math.sin(L.rotation.y)*z,2,L.position.z+Math.cos(L.rotation.y)*z); }
 // by day the zone halls (with their opening doors); after dark the night annexes' front entrances
 function pickDoor(w,G,p,n=0){
-  const night=n>.6, open=(night?NIGHT_DOORS:HALL_DOORS).filter(d=>d.parent===w.P.root.parent && !d.busy && d.L.visible); if(!open.length||!G) return null;
+  const night=n>.6, open=(night?NIGHT_DOORS.concat(HALL_DOORS.filter(d=>d.stays)):HALL_DOORS).filter(d=>d.parent===w.P.root.parent && !d.busy && d.L.visible); if(!open.length||!G) return null;   // a rebuilt hall that stays after dark keeps its own door
   const d=open[Math.floor(Math.random()*open.length)];
   const ok=q=>walkAt(G,q.x,q.z)===1;
-  for(const z of night?[.85,.7,1,.55].map(z=>d.front+z):[3.5,3.35,3.7,3.9]){ const A=hallPt(d.L,z); if(!ok(A)) continue;
+  for(const z of d.night?[.85,.7,1,.55].map(z=>d.front+z):[3.5,3.35,3.7,3.9]){ const A=hallPt(d.L,z); if(!ok(A)) continue;
     const via=walkPath(G,p.x,p.z,A.x,A.z); if(!via) continue;      // round any building in the way
-    return {door:d,stage:'go',t:0,A,via,D:hallPt(d.L,night?d.front:1.85),I:hallPt(d.L,night?d.front-.6:1.15),yaw:d.L.rotation.y,stay:3+Math.random()*4}; }
+    return {door:d,stage:'go',t:0,A,via,D:hallPt(d.L,d.night?d.front:1.85),I:hallPt(d.L,d.night?d.front-.6:1.15),yaw:d.L.rotation.y,stay:3+Math.random()*4}; }
   return null; }
 function endVisit(w){ const v=w.visit; if(!v) return; v.door.busy=null; v.door.want=0; w.visit=null; w.P.root.visible=true; }
 function stepTo(P,q,speed,dt){ const p=P.root.position, dx=q.x-p.x, dz=q.z-p.z, d=Math.hypot(dx,dz);
   if(d<.04){ p.x=q.x; p.z=q.z; return true; } const st=Math.min(d,speed*dt); p.x+=dx/d*st; p.z+=dz/d*st; turnTo(P.root,Math.atan2(dx,dz),dt); animPerson(P,true,dt,.7); return false; }
 function doorStep(w,dt,n){
   const v=w.visit, P=w.P, p=P.root.position, L=v.door.L; v.t+=dt;
-  if(v.door.night?n<.3:n>.3){ p.copy(v.A); P.root.visible=true; endVisit(w); w.has=false; w.wait=.5; return; }   // dusk/dawn: the hall and the annex swap
+  if(!v.door.stays && (v.door.night?n<.3:n>.3)){ p.copy(v.A); P.root.visible=true; endVisit(w); w.has=false; w.wait=.5; return; }   // dusk/dawn: the hall and the annex swap
   if(v.stage==='open'){ v.door.want=1; turnTo(P.root,v.yaw+Math.PI,dt); animPerson(P,false,dt); if(v.t>.55){ v.stage='in'; v.t=0; v.leg=0; } }
   else if(v.stage==='in'){ if(stepTo(P,v.leg?v.I:v.D,1.1,dt)){ if(v.leg){ P.root.visible=false; v.stage='inside'; v.t=0; } else v.leg=1; } }
   else if(v.stage==='inside'){ if(v.t>.4) v.door.want=0; if(v.t>v.stay){ v.door.want=1; if(v.t>v.stay+.5){ P.root.visible=true; P.root.rotation.y=v.yaw; v.stage='out'; v.t=0; v.leg=0; } } }
@@ -1688,7 +1688,7 @@ function whereAt(x,z){
   for(const k in islands){ const o=islands[k]; const dx=x-o.pos.x, dz=z-o.pos.z, rr=Math.hypot(dx,dz);
     // hex inradius check against the island's rotation
     const a=Math.atan2(dz,dx)+o.g.rotation.y, seg=Math.PI/3, local=(((a+seg/2)%seg)+seg)%seg-seg/2, edge=INR/Math.cos(local);
-    if(rr<=edge && rr>=6.6){ const night=state.nightT>.5; for(const [i,L] of o.landmarks.entries()){ const A=night&&o.annexPos?.[i], lp=o.g.localToWorld((A||L).clone()); if(Math.hypot(x-lp.x,z-lp.z)<(A?o.annexR[i]*.85:3.2)) return null; }
+    if(rr<=edge && rr>=6.6){ const night=state.nightT>.5; for(const [i,L] of o.landmarks.entries()){ const A=night&&!(HALLS&&HALLS.stays(k,i))&&o.annexPos?.[i], lp=o.g.localToWorld((A||L).clone()); if(Math.hypot(x-lp.x,z-lp.z)<(A?o.annexR[i]*.85:3.2)) return null; }
       if(state.nightT>.5 && o.towers) for(const b of o.towers){ _tw.set(b.x,0,b.z); o.g.localToWorld(_tw); if(Math.hypot(x-_tw.x,z-_tw.z)<b.r) return null; }
       if(k==='lab' && CAFE && CAFE.blocks(x,z)) return null;
       return k; }
@@ -2011,6 +2011,7 @@ function driveStep(dt){
   let best=null, bd=2.6;
   if(islands[drive.at]){ const o=islands[drive.at]; o.pinLocal.forEach((pl,i)=>{ _pw.copy(pl); o.g.localToWorld(_pw); const d=Math.hypot(_pw.x-drive.x,_pw.z-drive.z); if(d<bd){bd=d; best={key:o.data.key,i};} }); }
   if(CAFE && drive.at==='lab' && CAFE.item>=0 && CAFE.doorDistance(drive.x,drive.z)<2.2) best={key:'lab',i:CAFE.item};   // at the café's door
+  if(HALLS){ const sp=HALLS.doorNear(drive.at,drive.x,drive.z), i=sp?islands[sp.key].zoneOf.indexOf(sp.zone):-1; if(i>=0 && !(best&&bd<1.2)) best={key:sp.key,i}; }   // at a rebuilt hall's door: its category's first item
   if((best?.key!==drive.near?.key)||(best?.i!==drive.near?.i)){ drive.near=best; const pr=$('#drive-prompt');
     if(best){ const it=D.find(x=>x.key===best.key).items[best.i]; pr.style.setProperty('--c',`var(--c-${best.key})`); pr.innerHTML=`<kbd>${matchMedia('(hover:hover)').matches?'E':'點一下'}</kbd>打開「${esc(it.t)}」`; pr.hidden=false; if(typeof pulsePin==='function') pulsePin(best.key,best.i); }
     else pr.hidden=true; }
@@ -2058,7 +2059,7 @@ function loadPhysics(){
     for(const k in islands){ const o=islands[k], ry=o.g.rotation.y;
       stat(new CANNON.Cylinder(R,R,2,6),o.pos.x,1,o.pos.z,ry);                       // island top (hex)
       stat(new CANNON.Cylinder(6.3,6.3,12,12),o.pos.x,8,o.pos.z);                     // the main building
-      o.landmarks.forEach((L,i)=>{ const w=o.g.localToWorld(L.clone()); dayBodies.push(stat(new CANNON.Cylinder(3,3,10,10),w.x,7,w.z));
+      o.landmarks.forEach((L,i)=>{ const w=o.g.localToWorld(L.clone()), hb=stat(new CANNON.Cylinder(3,3,10,10),w.x,7,w.z); hb.hall=[k,i]; dayBodies.push(hb);
         const A=o.annexPos?.[i]; if(A){ const a=o.g.localToWorld(A.clone()), r=o.annexR[i]*.8; nightBodies.push(stat(new CANNON.Cylinder(r,r,10,10),a.x,7,a.z)); } });   // zone halls by day, annexes by night
       // bridge deck
       const len=RING-R-8.2+1.2, mid=o.dir.clone().multiplyScalar(8.2+len/2-.6);
@@ -2273,6 +2274,7 @@ canvas.addEventListener('pointermove',e=>{ if(e.pointerType!=='mouse')return; se
 function hoverPick(){ if(!hoverDirty) return; hoverDirty=false;
   const h=pickHit(), k=h?h.object.userData.key:null; state.hover=k; canvas.style.cursor=k?'pointer':'grab';
   if(CAFE){ const on=!!h?.object.userData.direct && k===state.focus; if(on&&!CAFE.hover) pulsePin(k,CAFE.item); CAFE.hover=on; }
+  if(HALLS){ const u=h?.object.userData; HALLS.hover = u&&u.hall&&k===state.focus ? k+':'+u.zone : null; }
   const z=zoneFromHit(h); zoneState.hover = z && z.key===state.focus ? z : null; }
 canvas.addEventListener('pointerleave',()=>{ zoneState.hover=null; });
 canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY];});
@@ -2290,7 +2292,7 @@ canvas.addEventListener('pointerup',e=>{
       return; } }
   if(k==='me') clickMe(); else if(k==='comp') focusComp(); else if(k) focus(k); else if(state.focus) unfocus();
 });
-canvas.addEventListener('pointerleave',()=>{state.hover=null; if(CAFE) CAFE.hover=false;});
+canvas.addEventListener('pointerleave',()=>{state.hover=null; if(CAFE) CAFE.hover=false; if(HALLS) HALLS.hover=null;});
 controls.addEventListener('start',()=>{fly=null; state.idle=0;});
 
 function flyTo(pos,look){ zoomTo=null; if(reduced){camera.position.copy(pos); controls.target.copy(look); fly=null; return;} fly={pos:pos.clone(),look:look.clone()}; }
@@ -2579,7 +2581,7 @@ function tick(){
   if(HALLS&&!document.hidden)HALLS.update(dt,n);
   if(ANNEX&&!document.hidden)ANNEX.tick(n>.08?dt:0);
   if(CITY?.tick&&!document.hidden&&n>.08)CITY.tick(dt);
-  if(PHYS&&PHYS.night!==(n>.5)){ PHYS.night=n>.5; PHYS.dayBodies.forEach(b=>b.collisionResponse=!PHYS.night); PHYS.nightBodies.forEach(b=>b.collisionResponse=PHYS.night); }
+  if(PHYS&&PHYS.night!==(n>.5)){ PHYS.night=n>.5; PHYS.dayBodies.forEach(b=>b.collisionResponse=!PHYS.night||!!(b.hall&&HALLS&&HALLS.stays(...b.hall))); PHYS.nightBodies.forEach(b=>b.collisionResponse=PHYS.night); }
   if(METRO)METRO.update(dt,n,{focus:state.focus,labelsOn:state.labels,driving:drive.on,reading:!reader.hidden,paused:document.hidden});
   // Keep the expanded metro overview clear when narrow screens move the camera back.
   const overviewFogOffset=METRO?Math.max(0,camera.position.distanceTo(controls.target)-265):0;
@@ -2618,7 +2620,7 @@ function tick(){
       const P=w.P, p=P.root.position;
       if(w.visit && w.visit.stage!=='go'){ doorStep(w,dt,n); return; }
       if(w.ride && w.ride.stage!=='go'){ rideStep(w,dt,t); return; }
-      if(w.visit && (!w.has || (w.visit.door.night?n<.3:n>.3))) endVisit(w);
+      if(w.visit && (!w.has || (!w.visit.door.stays && (w.visit.door.night?n<.3:n>.3)))) endVisit(w);
       dodge(w,P,p,dt); if(w.hop>0 && !w.bridge){ return; }
       if(w.bridge && w.waveT>0){ animPerson(P,false,dt); return; }
       if(w.bridge){ if(!(w.hop>0)) w.t+=w.dirSign*w.speed*dt/w.len; if(w.t>1||w.t<0){w.dirSign*=-1; w.t=THREE.MathUtils.clamp(w.t,0,1);} p.z=(w.t-.5)*w.len*.9; p.x=THREE.MathUtils.clamp(.55*w.dirSign+(w.dx||0),-1.4,1.4); if(w.hop>0) return; P.root.rotation.y=w.dirSign>0?0:Math.PI; animPerson(P,true,dt,w.speed*.8); return; }
@@ -2717,12 +2719,12 @@ const extrasReady=(()=>{ let on=false, q=null;
   if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-9').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
     if(k>=5) WALK.queue.push(walkSurfaces().find(s=>s.g===lab.g));   // the strollers' walking grid, now with the café in it
     if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
-// The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1..4 for now:
+// The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1..6 for now:
 // without it nothing is fetched and every hall stays as it was.
 { let k=0; try{ k=+new URLSearchParams(location.search).get('halls')||0; }catch{}
-  if(k>0) hallsReady=import('./assets/island-city/halls/index.js?v=20270102-2').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
-    kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,C3,reduced,mobile}, annexOf:s=>ANNEX?.placed.find(p=>p.key===s.key&&p.zone===s.zone)?.root.parent,
-    pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; pickables.push(o); }})).then(H=>{ HALLS=H; WALK.mode=null;   // strollers go round the new shapes
+  if(k>0) hallsReady=import('./assets/island-city/halls/index.js?v=20270102-3').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
+    kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,C3,reduced,mobile,doors:HALL_DOORS}, annexOf:s=>ANNEX?.placed.find(p=>p.key===s.key&&p.zone===s.zone)?.root.parent,
+    pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; o.userData.hall=1; pickables.push(o); }})).then(H=>{ HALLS=H; WALK.mode=null;   // strollers go round the new shapes
     if(window.__isl) window.__isl.halls=H; return H; }).catch(e=>{ console.warn('Halls unavailable; the original ones are kept.',e); return null; }); }
 // first frame then reveal
 renderer.compile(scene,camera);
