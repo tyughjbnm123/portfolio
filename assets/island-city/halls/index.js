@@ -13,17 +13,10 @@
 //
 // Islands are at different stages. Asked for a state a hall does not have yet, it shows the highest it has, unless
 // all it has is the grey draft: that is for looking at with ?halls=1, and otherwise the hall stays as it was.
-const ISLANDS = { lab: {
-  blockout: () => import('./lab-1-blockout.js').then(m => m.blockout),
-  layers: () => Promise.all([import('./lab-2-props.js'), import('./lab-3-finish.js'), import('./lab-4-night.js'), import('./lab-5-interact.js'), import('./lab-6-perf.js')])
-    .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) },
-  work: {
-    blockout: () => import('./work-1-blockout.js').then(m => m.blockout),
-    layers: () => Promise.all([import('./work-2-props.js'), import('./work-3-finish.js'), import('./work-4-night.js'), import('./work-5-interact.js'), import('./work-6-perf.js')])
-      .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) },
-  tools: { blockout: () => import('./tools-1-blockout.js').then(m => m.blockout),
-    layers: () => Promise.all([import('./tools-2-props.js'), import('./tools-3-finish.js'), import('./tools-4-night.js'), import('./tools-5-interact.js'), import('./tools-6-perf.js')])
-      .then(([a, b, c, d, e]) => [a.props, b.finish, c.night, d.interact, e.perf]) } };
+// how many of layers 2 to 6 each island has so far (0: only its grey draft); files are <island>-<layer>-<name>.js
+const STAGE = { lab: 5, work: 5, tools: 5, about: 0 }, FILES = ['props', 'finish', 'night', 'interact', 'perf'];
+const ISLANDS = {}; for (const k in STAGE) ISLANDS[k] = { blockout: () => import(`./${k}-1-blockout.js`).then(m => m.blockout),
+  layers: STAGE[k] && (() => Promise.all(FILES.slice(0, STAGE[k]).map((f, i) => import(`./${k}-${i + 2}-${f}.js`).then(m => m[f])))) };
 const KEEP = [0, 3, 4], MAX = 6, OWN_NIGHT = 4, ALIVE = 5;      // landmark()'s pieces that stay: plinth, doorway, door
 const smooth = (x, a, b) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
