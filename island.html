@@ -2716,6 +2716,12 @@ const extrasReady=(()=>{ let on=false, q=null;
   if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-9').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
     if(k>=5) WALK.queue.push(walkSurfaces().find(s=>s.g===lab.g));   // the strollers' walking grid, now with the café in it
     if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
+// The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1 for now:
+// without it nothing is fetched and every hall stays as it was.
+{ let k=0; try{ k=+new URLSearchParams(location.search).get('halls')||0; }catch{}
+  if(k>0) import('./assets/island-city/halls/index.js?v=20270102-1').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
+    pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; pickables.push(o); }})).then(H=>{ WALK.mode=null;   // strollers go round the new shapes
+    if(window.__isl) window.__isl.halls=H; }).catch(e=>console.warn('Halls unavailable; the original ones are kept.',e)); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
