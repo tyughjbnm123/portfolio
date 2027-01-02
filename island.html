@@ -2464,7 +2464,7 @@ setInterval(()=>{ const n=TPE.info().night; if(n!==tpeNight){ tpeNight=n; setNig
 
 
 const _m4=new THREE.Matrix4(), _q=new THREE.Quaternion(), _s=new THREE.Vector3(), _p=new THREE.Vector3();
-let CITY=null, HARBOR=null, METRO=null, cityLoading=null, STEAM=null, CAFE=null;
+let CITY=null, HARBOR=null, METRO=null, cityLoading=null, STEAM=null, CAFE=null, HALLS=null, hallsReady=Promise.resolve(null);
 // Lab steam (confirmed trial effect): desktop only, at night, while the lab is on screen. Phones, touch-only
 // devices and reduced motion never download the noise or add the extra depth pass.
 const steamOK=!mobile&&!reduced&&!matchMedia('(hover: none) and (pointer: coarse)').matches&&renderer.capabilities.isWebGL2;
@@ -2511,8 +2511,8 @@ function loadCity(){
 // the zone halls stay as they are; after dark each hall gives way to its annex. Main buildings, LEDs, roads
 // and the hub are untouched.
 function loadAnnexes(){
-  import("./assets/island-city/annexes.js?v=20261102-1").then(m=>m.createAnnexes({
-    spots:ANNEX_SPOTS, scale:.45, animate:!mobile&&!reduced,
+  hallsReady.then(()=>import("./assets/island-city/annexes.js?v=20261102-1")).then(m=>m.createAnnexes({
+    spots:ANNEX_SPOTS.filter(s=>!(HALLS&&HALLS.ownNight(s))), scale:.45, animate:!mobile&&!reduced,   // a rebuilt hall with its own night needs no annex
     pick:(o,s)=>{ if(!s){ const i=pickables.indexOf(o); if(i>=0) pickables.splice(i,1); return; } o.userData.key=s.key; o.userData.zone=s.zone; pickables.push(o); }
   })).then(A=>{
     ANNEX=A; if(INTERACT) addNightDoors(); for(const p of A.placed){ const o=islands[p.key]; (o.annexR||=[])[p.zone]=p.radius; (o.annexPos||=[])[p.zone]=new THREE.Vector3(p.x,0,p.z); }
@@ -2576,6 +2576,7 @@ function tick(){
   const n=state.nightT;
   if(ARCADE_PARK)ARCADE_PARK.update(dt,n,{paused:document.hidden||!reader.hidden});
   if(CAFE&&!document.hidden)CAFE.update(dt,n);
+  if(HALLS&&!document.hidden)HALLS.update(dt,n);
   if(ANNEX&&!document.hidden)ANNEX.tick(n>.08?dt:0);
   if(CITY?.tick&&!document.hidden&&n>.08)CITY.tick(dt);
   if(PHYS&&PHYS.night!==(n>.5)){ PHYS.night=n>.5; PHYS.dayBodies.forEach(b=>b.collisionResponse=!PHYS.night); PHYS.nightBodies.forEach(b=>b.collisionResponse=PHYS.night); }
@@ -2716,12 +2717,13 @@ const extrasReady=(()=>{ let on=false, q=null;
   if(k>0) import('./assets/island-city/cafe/index.js?v=20270101-9').then(m=>{ CAFE=m.createCafe({parent:lab.g,state:k,kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,accent:C3.lab,terracotta:C3.about,pink:C3.games,yellow:C3.tools,light,reduced,pick:item<0?null:pick}}); CAFE.item=item;
     if(k>=5) WALK.queue.push(walkSurfaces().find(s=>s.g===lab.g));   // the strollers' walking grid, now with the café in it
     if(window.__isl) window.__isl.cafe=CAFE; }).catch(e=>console.warn('Cafe unavailable',e)); }
-// The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1 for now:
+// The category buildings, being rebuilt a layer at a time (assets/island-city/halls). Only with ?halls=1..4 for now:
 // without it nothing is fetched and every hall stays as it was.
 { let k=0; try{ k=+new URLSearchParams(location.search).get('halls')||0; }catch{}
-  if(k>0) import('./assets/island-city/halls/index.js?v=20270102-1').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
-    pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; pickables.push(o); }})).then(H=>{ WALK.mode=null;   // strollers go round the new shapes
-    if(window.__isl) window.__isl.halls=H; }).catch(e=>console.warn('Halls unavailable; the original ones are kept.',e)); }
+  if(k>0) hallsReady=import('./assets/island-city/halls/index.js?v=20270102-2').then(m=>m.createHalls({spots:ANNEX_SPOTS,state:k,nameOf:s=>islands[s.key].zones[s.zone].name,
+    kit:{mat,W,CREAM,WOOD,DARK,SAND,ROCK,C3,reduced,mobile}, annexOf:s=>ANNEX?.placed.find(p=>p.key===s.key&&p.zone===s.zone)?.root.parent,
+    pick:(o,s)=>{ o.userData.key=s.key; o.userData.zone=s.zone; pickables.push(o); }})).then(H=>{ HALLS=H; WALK.mode=null;   // strollers go round the new shapes
+    if(window.__isl) window.__isl.halls=H; return H; }).catch(e=>{ console.warn('Halls unavailable; the original ones are kept.',e); return null; }); }
 // first frame then reveal
 renderer.compile(scene,camera);
 requestAnimationFrame(()=>{ tick(); setTimeout(loadAnnexes,600); if(!mobile) setTimeout(loadFairy3D,1500); setTimeout(()=>{$('#loading').classList.add('done'); let seen=false; try{seen=localStorage.getItem('yk-island-tour')==='1';}catch{}
